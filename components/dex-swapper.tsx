@@ -40,36 +40,31 @@ export function DexSwapper({ userBalance = '2.5432' }: DexSwapperProps) {
   }
 
   return (
-    <Card className="bg-slate-800 border-slate-700 p-6 mb-6">
-      <div className="flex items-center justify-between mb-6">
-        <h2 className="text-lg font-semibold text-white">Swap Tokens</h2>
-        <Zap className="w-5 h-5 text-amber-400" />
-      </div>
+    <Card className="mb-6 border-slate-700 bg-slate-800 p-6">
+      <h2 className="mb-6 text-xl font-bold text-white">Swap Tokens</h2>
 
       {/* From Section */}
-      <div className="bg-slate-900 rounded-lg p-4 mb-3 border border-slate-700">
-        <p className="text-xs text-slate-400 mb-3">From</p>
-        <div className="flex gap-3">
-          <div className="flex-1">
-            <Input
-              type="number"
-              placeholder="0.00"
-              value={fromAmount}
-              onChange={(e) => handleFromAmountChange(e.target.value)}
-              className="bg-slate-800 border-slate-600 text-white placeholder-slate-500 text-lg h-12 font-semibold"
-            />
-            <p className="text-xs text-slate-500 mt-2">≈ ${(parseFloat(fromAmount || '0') * 2543.21).toFixed(2)} USD</p>
-          </div>
+      <div className="mb-4 rounded-2xl border border-slate-700 bg-slate-900 p-4">
+        <p className="mb-3 text-xs text-slate-400">You send</p>
+        <Input
+          type="number"
+          placeholder="0.00"
+          value={fromAmount}
+          onChange={(e) => handleFromAmountChange(e.target.value)}
+          className="mb-3 h-14 border-slate-600 bg-slate-800 text-2xl font-bold text-white placeholder-slate-500"
+        />
+        <div className="flex items-center justify-between">
+          <p className="text-xs text-slate-400">Balance: {fromToken.balance}</p>
           <div className="relative">
             <button
               onClick={() => setShowFromDropdown(!showFromDropdown)}
-              className="flex items-center gap-2 bg-slate-700 hover:bg-slate-600 transition-colors rounded-lg px-3 py-2 h-12 font-semibold text-white"
+              className="flex items-center gap-2 rounded-full bg-slate-700 px-3 py-1 text-xs font-semibold text-white hover:bg-slate-600"
             >
               {fromToken.symbol}
-              <ChevronDown className="w-4 h-4" />
+              <ChevronDown className="h-3 w-3" />
             </button>
             {showFromDropdown && (
-              <div className="absolute right-0 top-full mt-2 w-48 bg-slate-700 rounded-lg border border-slate-600 shadow-lg z-10">
+              <div className="absolute right-0 top-full z-10 mt-2 w-40 rounded-xl border border-slate-600 bg-slate-700 shadow-lg">
                 {AVAILABLE_TOKENS.map((token) => (
                   <button
                     key={token.symbol}
@@ -77,7 +72,7 @@ export function DexSwapper({ userBalance = '2.5432' }: DexSwapperProps) {
                       setFromToken(token)
                       setShowFromDropdown(false)
                     }}
-                    className="w-full text-left px-4 py-3 hover:bg-slate-600 transition-colors text-white flex items-center justify-between"
+                    className="w-full px-4 py-2 text-left text-sm hover:bg-slate-600 transition-colors text-white flex items-center justify-between"
                   >
                     <span className="font-semibold">{token.symbol}</span>
                     <span className="text-xs text-slate-400">{token.balance}</span>
@@ -87,39 +82,36 @@ export function DexSwapper({ userBalance = '2.5432' }: DexSwapperProps) {
             )}
           </div>
         </div>
-        <p className="text-xs text-slate-500 mt-3">Balance: {fromToken.balance}</p>
       </div>
 
       {/* Swap Button */}
-      <div className="flex justify-center mb-3">
+      <div className="mb-4 flex justify-center">
         <button
           onClick={handleSwap}
-          className="bg-slate-700 hover:bg-slate-600 transition-colors rounded-lg p-2 text-slate-300 hover:text-white"
+          className="rounded-full bg-emerald-500 p-3 text-white transition-colors hover:bg-emerald-600"
         >
-          <ArrowDownUp className="w-5 h-5" />
+          <ArrowDownUp className="h-5 w-5" />
         </button>
       </div>
 
       {/* To Section */}
-      <div className="bg-slate-900 rounded-lg p-4 mb-6 border border-slate-700">
-        <p className="text-xs text-slate-400 mb-3">To</p>
-        <div className="flex gap-3">
-          <div className="flex-1">
-            <div className="bg-slate-800 rounded-lg px-4 py-3 text-2xl font-semibold text-white h-12 flex items-center">
-              {toAmount || '0.00'}
-            </div>
-            <p className="text-xs text-slate-500 mt-2">≈ ${(parseFloat(toAmount || '0')).toFixed(2)} USD</p>
-          </div>
+      <div className="mb-6 rounded-2xl border border-slate-700 bg-slate-900 p-4">
+        <p className="mb-3 text-xs text-slate-400">You receive</p>
+        <div className="mb-3 flex h-14 items-center rounded-lg bg-slate-800 px-4 text-2xl font-bold text-white">
+          {toAmount || '0.00'}
+        </div>
+        <div className="flex items-center justify-between">
+          <p className="text-xs text-slate-400">Balance: {toToken.balance}</p>
           <div className="relative">
             <button
               onClick={() => setShowToDropdown(!showToDropdown)}
-              className="flex items-center gap-2 bg-slate-700 hover:bg-slate-600 transition-colors rounded-lg px-3 py-2 h-12 font-semibold text-white"
+              className="flex items-center gap-2 rounded-full bg-slate-700 px-3 py-1 text-xs font-semibold text-white hover:bg-slate-600"
             >
               {toToken.symbol}
-              <ChevronDown className="w-4 h-4" />
+              <ChevronDown className="h-3 w-3" />
             </button>
             {showToDropdown && (
-              <div className="absolute right-0 top-full mt-2 w-48 bg-slate-700 rounded-lg border border-slate-600 shadow-lg z-10">
+              <div className="absolute right-0 top-full z-10 mt-2 w-40 rounded-xl border border-slate-600 bg-slate-700 shadow-lg">
                 {AVAILABLE_TOKENS.map((token) => (
                   <button
                     key={token.symbol}
@@ -127,7 +119,7 @@ export function DexSwapper({ userBalance = '2.5432' }: DexSwapperProps) {
                       setToToken(token)
                       setShowToDropdown(false)
                     }}
-                    className="w-full text-left px-4 py-3 hover:bg-slate-600 transition-colors text-white flex items-center justify-between"
+                    className="w-full px-4 py-2 text-left text-sm hover:bg-slate-600 transition-colors text-white flex items-center justify-between"
                   >
                     <span className="font-semibold">{token.symbol}</span>
                     <span className="text-xs text-slate-400">{token.balance}</span>
@@ -137,23 +129,10 @@ export function DexSwapper({ userBalance = '2.5432' }: DexSwapperProps) {
             )}
           </div>
         </div>
-        <p className="text-xs text-slate-500 mt-3">Balance: {toToken.balance}</p>
       </div>
 
-      {/* Price Impact & Fee Info */}
-      <div className="bg-slate-900 rounded-lg p-4 mb-6 border border-slate-700">
-        <div className="flex justify-between text-sm mb-3">
-          <span className="text-slate-400">Price Impact</span>
-          <span className="text-amber-400">0.05%</span>
-        </div>
-        <div className="flex justify-between text-sm">
-          <span className="text-slate-400">Trading Fee (0.5%)</span>
-          <span className="text-white">{(parseFloat(fromAmount || '0') * 0.005).toFixed(6)} {fromToken.symbol}</span>
-        </div>
-      </div>
-
-      <Button className="w-full bg-emerald-600 hover:bg-emerald-700 text-white h-12 font-semibold text-base">
-        Swap {fromToken.symbol} for {toToken.symbol}
+      <Button className="h-14 w-full rounded-full bg-emerald-500 text-base font-semibold text-white hover:bg-emerald-600">
+        Swap
       </Button>
     </Card>
   )

@@ -1,6 +1,7 @@
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
 import { Navigation } from '@/components/navigation'
+import { MobileNavigation } from '@/components/mobile-navigation'
 import './globals.css'
 
 export const metadata: Metadata = {
@@ -42,7 +43,10 @@ export default function RootLayout({
     <html lang="en" className="bg-slate-950">
       <body className="antialiased bg-slate-950 text-slate-100">
         <Navigation />
-        {children}
+        <div className="pb-20 md:pb-0">
+          {children}
+        </div>
+        <MobileNavigation />
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>
     </html>

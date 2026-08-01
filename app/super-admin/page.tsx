@@ -1,12 +1,13 @@
 'use client'
 
 import { useState } from 'react'
-import { Lock, Users, FileText, Settings } from 'lucide-react'
+import { Lock, Users, FileText, Settings, UserPlus } from 'lucide-react'
 import { RBACManagement } from '@/components/rbac-management'
 import { AuditLogs } from '@/components/audit-logs'
+import { AdminManagement } from '@/components/admin-management'
 import { Card } from '@/components/ui/card'
 
-type SuperAdminTab = 'overview' | 'rbac' | 'audit' | 'settings'
+type SuperAdminTab = 'overview' | 'admins' | 'rbac' | 'audit' | 'settings'
 
 export default function SuperAdminPage() {
   const [activeTab, setActiveTab] = useState<SuperAdminTab>('overview')
@@ -39,6 +40,17 @@ export default function SuperAdminPage() {
               }`}
             >
               Overview
+            </button>
+            <button
+              onClick={() => setActiveTab('admins')}
+              className={`py-4 px-2 border-b-2 transition-colors font-medium flex items-center gap-2 ${
+                activeTab === 'admins'
+                  ? 'border-purple-500 text-white'
+                  : 'border-transparent text-slate-400 hover:text-white'
+              }`}
+            >
+              <UserPlus className="w-4 h-4" />
+              Manage Admins
             </button>
             <button
               onClick={() => setActiveTab('rbac')}
@@ -168,6 +180,7 @@ export default function SuperAdminPage() {
 
         {activeTab === 'rbac' && <RBACManagement />}
         {activeTab === 'audit' && <AuditLogs />}
+        {activeTab === 'admins' && <AdminManagement />}
 
         {activeTab === 'settings' && (
           <div className="space-y-6">

@@ -36,47 +36,24 @@ export function Navigation() {
       ]
 
   return (
-    <nav className="border-b border-slate-800 bg-slate-900/50 backdrop-blur-sm sticky top-0 z-50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
-          {/* Logo */}
-          <Link href="/dashboard" className="flex items-center gap-2 font-bold text-lg">
-            <div className="w-8 h-8 bg-gradient-to-br from-emerald-400 to-blue-500 rounded-lg flex items-center justify-center text-white font-bold">
+    <nav className="sticky top-0 z-50 border-b border-slate-800/80 bg-slate-950/80 backdrop-blur-xl">
+      <div className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8">
+        <div className="flex h-16 items-center justify-between gap-2">
+          <Link href="/dashboard" className="flex items-center gap-2 font-bold text-base sm:text-lg">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-linear-to-br from-emerald-400 to-blue-500 font-bold text-white">
               ⚡
             </div>
             <span className="text-white">AceTransact</span>
           </Link>
 
-          {/* Nav Items */}
-          <div className="hidden md:flex items-center gap-1">
-            {navItems.map((item) => {
-              const isActive = pathname === item.href || pathname.startsWith(item.href + '/')
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={`flex items-center gap-2 px-3 py-2 rounded-lg transition-colors ${
-                    isActive
-                      ? 'bg-emerald-600/20 text-emerald-400'
-                      : 'text-slate-400 hover:text-white hover:bg-slate-700/50'
-                  }`}
-                >
-                  <item.icon className="w-4 h-4" />
-                  <span className="text-sm font-medium">{item.label}</span>
-                </Link>
-              )
-            })}
-          </div>
-
-          {/* Right Actions */}
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-1 sm:gap-2">
             <Link href="/settings">
               <Button
                 variant="ghost"
                 size="sm"
-                className="text-slate-400 hover:text-white"
+                className="h-9 w-9 rounded-full p-0 text-slate-400 hover:text-white"
               >
-                <Settings className="w-4 h-4" />
+                <Settings className="h-4 w-4" />
               </Button>
             </Link>
             <Button
@@ -84,11 +61,51 @@ export function Navigation() {
               variant="ghost"
               onClick={handleLogout}
               disabled={isLoading}
-              className="text-slate-400 hover:text-white"
+              className="h-9 w-9 rounded-full p-0 text-slate-400 hover:text-white"
             >
-              <LogOut className="w-4 h-4" />
+              <LogOut className="h-4 w-4" />
             </Button>
           </div>
+        </div>
+
+        <div className="flex gap-2 overflow-x-auto pb-3 md:hidden">
+          {navItems.map((item) => {
+            const isActive = pathname === item.href || pathname.startsWith(item.href + '/')
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`flex min-w-max items-center gap-2 rounded-full px-3 py-2 text-sm transition-colors ${
+                  isActive
+                    ? 'bg-emerald-600/20 text-emerald-400'
+                    : 'text-slate-400 hover:bg-slate-800 hover:text-white'
+                }`}
+              >
+                <item.icon className="h-4 w-4" />
+                <span>{item.label}</span>
+              </Link>
+            )
+          })}
+        </div>
+
+        <div className="hidden md:flex items-center gap-1 py-2">
+          {navItems.map((item) => {
+            const isActive = pathname === item.href || pathname.startsWith(item.href + '/')
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                  isActive
+                    ? 'bg-emerald-600/20 text-emerald-400'
+                    : 'text-slate-400 hover:bg-slate-800 hover:text-white'
+                }`}
+              >
+                <item.icon className="h-4 w-4" />
+                <span>{item.label}</span>
+              </Link>
+            )
+          })}
         </div>
       </div>
     </nav>

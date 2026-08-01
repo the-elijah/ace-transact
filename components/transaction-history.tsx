@@ -104,24 +104,16 @@ function formatTime(date: Date) {
 
 export function TransactionHistory() {
   return (
-    <Card className="bg-slate-800 border-slate-700 p-6">
-      <div className="flex items-center justify-between mb-6">
-        <h2 className="text-lg font-semibold text-white">Transaction History</h2>
-        <a href="#" className="text-sm text-blue-400 hover:text-blue-300 flex items-center gap-1">
-          View All
-          <ExternalLink className="w-3 h-3" />
-        </a>
-      </div>
+    <Card className="border-slate-700 bg-slate-800 p-6">
+      <h2 className="mb-6 text-xl font-bold text-white">Recent Transactions</h2>
 
       <div className="space-y-3">
         {MOCK_TRANSACTIONS.map((tx) => (
-          <div key={tx.id} className="flex items-center justify-between p-3 bg-slate-900 rounded-lg border border-slate-700 hover:border-slate-600 transition-colors cursor-pointer group">
-            <div className="flex items-center gap-3 flex-1">
-              {getTransactionIcon(tx.type, tx.status)}
-              <div className="flex-1">
-                <p className="text-sm font-semibold text-white">{getTransactionLabel(tx)}</p>
-                <p className="text-xs text-slate-500">{formatTime(tx.timestamp)}</p>
-              </div>
+          <div key={tx.id} className="flex cursor-pointer items-center gap-3 rounded-xl border border-slate-700 bg-slate-900 p-4 transition-colors hover:border-slate-600">
+            {getTransactionIcon(tx.type, tx.status)}
+            <div className="flex-1">
+              <p className="text-sm font-semibold text-white">{getTransactionLabel(tx)}</p>
+              <p className="text-xs text-slate-500">{formatTime(tx.timestamp)}</p>
             </div>
             <div className="text-right">
               <p className={`text-sm font-semibold ${
@@ -130,7 +122,6 @@ export function TransactionHistory() {
                 {tx.type === 'send' ? '-' : tx.type === 'receive' ? '+' : ''}
                 {tx.amount}
               </p>
-              {tx.hash && <p className="text-xs text-slate-500">{tx.hash}</p>}
             </div>
           </div>
         ))}
