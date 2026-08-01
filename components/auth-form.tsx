@@ -24,19 +24,31 @@ export function AuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
     setError(null)
     setLoading(true)
 
-    const { error } = isSignUp
-      ? await authClient.signUp.email({ email, password, name })
-      : await authClient.signIn.email({ email, password })
+    try {
+      const result = isSignUp
+        ? await authClient.signUp.email({ email, password, name })
+        : await authClient.signIn.email({ email, password })
 
-    setLoading(false)
+      // Check for error response
+      if ((result as any)?.error) {
+        const errorObj = (result as any).error
+        const errorMessage = typeof errorObj === 'object' && errorObj.message 
+          ? errorObj.message 
+          : String(errorObj)
+        setError(errorMessage)
+        setLoading(false)
+        return
+      }
 
-    if (error) {
-      setError(error.message ?? 'Something went wrong')
-      return
+      // Success - user is authenticated
+      setLoading(false)
+      router.push('/')
+      router.refresh()
+    } catch (err) {
+      setLoading(false)
+      const errorMessage = err instanceof Error ? err.message : 'An unexpected error occurred'
+      setError(errorMessage)
     }
-
-    router.push('/')
-    router.refresh()
   }
 
   return (
