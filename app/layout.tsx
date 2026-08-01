@@ -1,10 +1,11 @@
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
+import { Navigation } from '@/components/navigation'
 import './globals.css'
 
 export const metadata: Metadata = {
-  title: 'v0 App',
-  description: 'Created with v0',
+  title: 'AceTransact - P2P Crypto Trading Platform',
+  description: 'Secure peer-to-peer cryptocurrency trading with real-time DEX swapping and multi-tier admin controls',
   generator: 'v0.app',
   icons: {
     icon: [
@@ -26,10 +27,9 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  colorScheme: 'light dark',
+  colorScheme: 'dark',
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: 'white' },
-    { media: '(prefers-color-scheme: dark)', color: 'black' },
+    { media: '(prefers-color-scheme: dark)', color: '#0f172a' },
   ],
 }
 
@@ -39,8 +39,9 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en">
-      <body className="antialiased">
+    <html lang="en" className="bg-slate-950">
+      <body className="antialiased bg-slate-950 text-slate-100">
+        <Navigation />
         {children}
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>
