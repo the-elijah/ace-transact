@@ -1,5 +1,17 @@
 import { betterAuth } from 'better-auth'
+import nodemailer from 'nodemailer'
 import { pool } from '@/lib/db'
+
+const smtpPort = Number(process.env.SMTP_PORT ?? 587)
+const mailer = nodemailer.createTransport({
+  host: process.env.SMTP_HOST,
+  port: smtpPort,
+  secure: smtpPort === 465,
+  auth: {
+    user: process.env.SMTP_USER,
+    pass: process.env.SMTP_PASSWORD,
+  },
+})
 
 export const auth = betterAuth({
   database: pool,
@@ -15,6 +27,22 @@ export const auth = betterAuth({
   emailAndPassword: {
     enabled: true,
     autoSignIn: true,
+    sendResetPassword: async ({ user, url }) => {
+      await mailer.sendMail({
+        from: process.env.SMTP_FROM ?? process.env.SMTP_USER,
+        to: user.email,
+        subject: 'Reset your AceTransact password',
+        text: `Reset your password using this link: ${url}`,
+        html: `
+          <div style="font-family: Arial, sans-serif; line-height: 1.6; color: #17201d">
+            <h2>Reset your AceTransact password</h2>
+            <p>We received a request to reset your password.</p>
+            <p><a href="${url}" style="color: #08d58b; font-weight: 700">Reset password</a></p>
+            <p>This link expires in one hour. If you did not request this, you can ignore this email.</p>
+          </div>
+        `,
+      })
+    },
   },
   trustedOrigins:
     process.env.NODE_ENV === 'production'
