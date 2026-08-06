@@ -6,155 +6,18 @@ import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 
-const AVAILABLE_TOKENS = [
-  { symbol: 'ETH', name: 'Ethereum', balance: '2.5432' },
-  { symbol: 'USDT', name: 'Tether', balance: '5234.82' },
-  { symbol: 'USDC', name: 'USD Coin', balance: '3821.45' },
-  { symbol: 'DAI', name: 'Dai', balance: '1523.10' },
-]
+const TOKENS = [{ symbol: 'ETH', balance: '2.5432' }, { symbol: 'USDT', balance: '5234.82' }, { symbol: 'USDC', balance: '3821.45' }, { symbol: 'DAI', balance: '1523.10' }]
 
-interface DexSwapperProps {
-  userBalance?: string
+export function DexSwapper({ userBalance = '2.5432' }: { userBalance?: string }) {
+  const [fromToken, setFromToken] = useState(TOKENS[0]); const [toToken, setToToken] = useState(TOKENS[1]); const [fromAmount, setFromAmount] = useState(''); const [toAmount, setToAmount] = useState(''); const [open, setOpen] = useState<'from' | 'to' | null>(null)
+  const handleFrom = (value: string) => { setFromAmount(value); setToAmount((parseFloat(value || '0') * 2543.21).toFixed(6)) }
+  const pick = (kind: 'from' | 'to', token: typeof TOKENS[number]) => { kind === 'from' ? setFromToken(token) : setToToken(token); setOpen(null) }
+  return <Card className="border-border/60 bg-card p-4"><div className="mb-4 flex items-center justify-between"><div><p className="text-base font-semibold">Quick swap</p><p className="mt-1 text-xs text-muted-foreground">Trade tokens instantly</p></div><span className="flex size-9 items-center justify-center rounded-xl bg-brand/15 text-brand"><Zap className="size-4" /></span></div>
+    <div className="rounded-2xl border border-border bg-background/50 p-3"><div className="mb-2 flex items-center justify-between"><span className="text-xs text-muted-foreground">You pay</span><span className="text-[11px] text-muted-foreground">Balance {userBalance}</span></div><div className="flex items-center gap-2"><Input type="number" placeholder="0.00" value={fromAmount} onChange={(e) => handleFrom(e.target.value)} className="h-10 border-0 bg-transparent p-0 text-xl shadow-none focus-visible:ring-0" /><TokenButton token={fromToken} open={open === 'from'} onClick={() => setOpen(open === 'from' ? null : 'from')} /><TokenMenu open={open === 'from'} onPick={(t) => pick('from', t)} /></div></div>
+    <div className="relative z-10 -my-2 flex justify-center"><button className="flex size-9 items-center justify-center rounded-full border-4 border-card bg-secondary text-muted-foreground" onClick={() => { setFromToken(toToken); setToToken(fromToken); setFromAmount(toAmount); setToAmount(fromAmount) }} aria-label="Switch tokens"><ArrowDownUp className="size-3.5" /></button></div>
+    <div className="rounded-2xl border border-border bg-background/50 p-3"><div className="mb-2 text-xs text-muted-foreground">You receive</div><div className="flex items-center gap-2"><div className="flex-1 text-xl font-medium">{toAmount || '0.00'}</div><TokenButton token={toToken} open={open === 'to'} onClick={() => setOpen(open === 'to' ? null : 'to')} /><TokenMenu open={open === 'to'} onPick={(t) => pick('to', t)} /></div></div>
+    <div className="my-4 flex items-center justify-between text-xs text-muted-foreground"><span>Rate</span><span>1 {fromToken.symbol} = 2,543.21 {toToken.symbol}</span></div><Button className="h-11 w-full rounded-xl bg-brand font-semibold text-brand-foreground hover:bg-brand/90">Swap {fromToken.symbol} for {toToken.symbol}</Button>
+  </Card>
 }
-
-export function DexSwapper({ userBalance = '2.5432' }: DexSwapperProps) {
-  const [fromToken, setFromToken] = useState(AVAILABLE_TOKENS[0])
-  const [toToken, setToToken] = useState(AVAILABLE_TOKENS[1])
-  const [fromAmount, setFromAmount] = useState('')
-  const [toAmount, setToAmount] = useState('')
-  const [showFromDropdown, setShowFromDropdown] = useState(false)
-  const [showToDropdown, setShowToDropdown] = useState(false)
-
-  const handleSwap = () => {
-    setFromToken(toToken)
-    setToToken(fromToken)
-    setFromAmount(toAmount)
-    setToAmount(fromAmount)
-  }
-
-  const handleFromAmountChange = (value: string) => {
-    setFromAmount(value)
-    // Mock exchange rate calculation
-    const rate = 2543.21
-    setToAmount((parseFloat(value) * rate).toFixed(6))
-  }
-
-  return (
-    <Card className="bg-slate-800 border-slate-700 p-6 mb-6">
-      <div className="flex items-center justify-between mb-6">
-        <h2 className="text-lg font-semibold text-white">Swap Tokens</h2>
-        <Zap className="w-5 h-5 text-amber-400" />
-      </div>
-
-      {/* From Section */}
-      <div className="bg-slate-900 rounded-lg p-4 mb-3 border border-slate-700">
-        <p className="text-xs text-slate-400 mb-3">From</p>
-        <div className="flex gap-3">
-          <div className="flex-1">
-            <Input
-              type="number"
-              placeholder="0.00"
-              value={fromAmount}
-              onChange={(e) => handleFromAmountChange(e.target.value)}
-              className="bg-slate-800 border-slate-600 text-white placeholder-slate-500 text-lg h-12 font-semibold"
-            />
-            <p className="text-xs text-slate-500 mt-2">≈ ${(parseFloat(fromAmount || '0') * 2543.21).toFixed(2)} USD</p>
-          </div>
-          <div className="relative">
-            <button
-              onClick={() => setShowFromDropdown(!showFromDropdown)}
-              className="flex items-center gap-2 bg-slate-700 hover:bg-slate-600 transition-colors rounded-lg px-3 py-2 h-12 font-semibold text-white"
-            >
-              {fromToken.symbol}
-              <ChevronDown className="w-4 h-4" />
-            </button>
-            {showFromDropdown && (
-              <div className="absolute right-0 top-full mt-2 w-48 bg-slate-700 rounded-lg border border-slate-600 shadow-lg z-10">
-                {AVAILABLE_TOKENS.map((token) => (
-                  <button
-                    key={token.symbol}
-                    onClick={() => {
-                      setFromToken(token)
-                      setShowFromDropdown(false)
-                    }}
-                    className="w-full text-left px-4 py-3 hover:bg-slate-600 transition-colors text-white flex items-center justify-between"
-                  >
-                    <span className="font-semibold">{token.symbol}</span>
-                    <span className="text-xs text-slate-400">{token.balance}</span>
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
-        <p className="text-xs text-slate-500 mt-3">Balance: {fromToken.balance}</p>
-      </div>
-
-      {/* Swap Button */}
-      <div className="flex justify-center mb-3">
-        <button
-          onClick={handleSwap}
-          className="bg-slate-700 hover:bg-slate-600 transition-colors rounded-lg p-2 text-slate-300 hover:text-white"
-        >
-          <ArrowDownUp className="w-5 h-5" />
-        </button>
-      </div>
-
-      {/* To Section */}
-      <div className="bg-slate-900 rounded-lg p-4 mb-6 border border-slate-700">
-        <p className="text-xs text-slate-400 mb-3">To</p>
-        <div className="flex gap-3">
-          <div className="flex-1">
-            <div className="bg-slate-800 rounded-lg px-4 py-3 text-2xl font-semibold text-white h-12 flex items-center">
-              {toAmount || '0.00'}
-            </div>
-            <p className="text-xs text-slate-500 mt-2">≈ ${(parseFloat(toAmount || '0')).toFixed(2)} USD</p>
-          </div>
-          <div className="relative">
-            <button
-              onClick={() => setShowToDropdown(!showToDropdown)}
-              className="flex items-center gap-2 bg-slate-700 hover:bg-slate-600 transition-colors rounded-lg px-3 py-2 h-12 font-semibold text-white"
-            >
-              {toToken.symbol}
-              <ChevronDown className="w-4 h-4" />
-            </button>
-            {showToDropdown && (
-              <div className="absolute right-0 top-full mt-2 w-48 bg-slate-700 rounded-lg border border-slate-600 shadow-lg z-10">
-                {AVAILABLE_TOKENS.map((token) => (
-                  <button
-                    key={token.symbol}
-                    onClick={() => {
-                      setToToken(token)
-                      setShowToDropdown(false)
-                    }}
-                    className="w-full text-left px-4 py-3 hover:bg-slate-600 transition-colors text-white flex items-center justify-between"
-                  >
-                    <span className="font-semibold">{token.symbol}</span>
-                    <span className="text-xs text-slate-400">{token.balance}</span>
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
-        <p className="text-xs text-slate-500 mt-3">Balance: {toToken.balance}</p>
-      </div>
-
-      {/* Price Impact & Fee Info */}
-      <div className="bg-slate-900 rounded-lg p-4 mb-6 border border-slate-700">
-        <div className="flex justify-between text-sm mb-3">
-          <span className="text-slate-400">Price Impact</span>
-          <span className="text-amber-400">0.05%</span>
-        </div>
-        <div className="flex justify-between text-sm">
-          <span className="text-slate-400">Trading Fee (0.5%)</span>
-          <span className="text-white">{(parseFloat(fromAmount || '0') * 0.005).toFixed(6)} {fromToken.symbol}</span>
-        </div>
-      </div>
-
-      <Button className="w-full bg-emerald-600 hover:bg-emerald-700 text-white h-12 font-semibold text-base">
-        Swap {fromToken.symbol} for {toToken.symbol}
-      </Button>
-    </Card>
-  )
-}
+function TokenButton({ token, open, onClick }: { token: typeof TOKENS[number]; open: boolean; onClick: () => void }) { return <button onClick={onClick} className={`flex h-10 items-center gap-1.5 rounded-xl px-2.5 text-sm font-semibold ${open ? 'bg-brand/15 text-brand' : 'bg-secondary'}`}>{token.symbol}<ChevronDown className="size-3.5" /></button> }
+function TokenMenu({ open, onPick }: { open: boolean; onPick: (token: typeof TOKENS[number]) => void }) { if (!open) return null; return <div className="absolute right-4 z-20 mt-2 w-36 rounded-xl border border-border bg-popover p-1 shadow-xl">{TOKENS.map((token) => <button key={token.symbol} onClick={() => onPick(token)} className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm hover:bg-accent"><span>{token.symbol}</span><span className="text-[10px] text-muted-foreground">{token.balance}</span></button>)}</div> }

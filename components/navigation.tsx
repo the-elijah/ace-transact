@@ -2,95 +2,70 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { Wallet, TrendingUp, BarChart3, Lock, Settings, LogOut } from 'lucide-react'
+import { BarChart3, Home, LogOut, Menu, Repeat2, Settings, Wallet, X } from 'lucide-react'
+import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { authClient } from '@/lib/auth-client'
-import { useState } from 'react'
 
 export function Navigation() {
   const pathname = usePathname()
+  const [menuOpen, setMenuOpen] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
+  const isAuth = pathname === '/sign-in' || pathname === '/sign-up'
+  const isAdmin = pathname.includes('/admin') || pathname.includes('/super-admin')
+
+  if (isAuth) return null
+
+  const navItems = isAdmin
+    ? [
+        { href: '/super-admin', icon: Settings, label: 'Admin' },
+        { href: '/admin', icon: BarChart3, label: 'Disputes' },
+        { href: '/dashboard', icon: Home, label: 'App' },
+      ]
+    : [
+        { href: '/dashboard', icon: Home, label: 'Home' },
+        { href: '/p2p', icon: Repeat2, label: 'Trade' },
+        { href: '/portfolio', icon: BarChart3, label: 'Markets' },
+        { href: '/settings', icon: Settings, label: 'Settings' },
+      ]
 
   const handleLogout = async () => {
     setIsLoading(true)
-    try {
-      await authClient.signOut()
-      window.location.href = '/sign-in'
-    } catch (error) {
-      console.error('Logout failed:', error)
-      setIsLoading(false)
-    }
+    await authClient.signOut()
+    window.location.href = '/sign-in'
   }
 
-  const isAdmin = pathname.includes('/admin') || pathname.includes('/super-admin')
-  const navItems = isAdmin
-    ? [
-        { href: '/super-admin', icon: Lock, label: 'Admin Panel' },
-        { href: '/admin', icon: BarChart3, label: 'Disputes' },
-        { href: '/dashboard', icon: Wallet, label: 'Dashboard' },
-      ]
-    : [
-        { href: '/dashboard', icon: Wallet, label: 'Dashboard' },
-        { href: '/p2p', icon: TrendingUp, label: 'P2P Trading' },
-        { href: '/portfolio', icon: BarChart3, label: 'Portfolio' },
-      ]
-
   return (
-    <nav className="border-b border-slate-800 bg-slate-900/50 backdrop-blur-sm sticky top-0 z-50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
-          {/* Logo */}
-          <Link href="/dashboard" className="flex items-center gap-2 font-bold text-lg">
-            <div className="w-8 h-8 bg-gradient-to-br from-emerald-400 to-blue-500 rounded-lg flex items-center justify-center text-white font-bold">
-              ⚡
-            </div>
-            <span className="text-white">AceTransact</span>
+    <>
+      <header className="sticky top-0 z-50 border-b border-border/60 bg-background/90 backdrop-blur-xl">
+        <div className="mobile-shell flex h-16 items-center justify-between px-5">
+          <Link href="/dashboard" className="flex items-center gap-2.5" aria-label="AceTransact home">
+            <span className="flex size-8 items-center justify-center rounded-xl bg-brand text-brand-foreground">
+              <Wallet className="size-4" strokeWidth={2.5} />
+            </span>
+            <span className="text-[15px] font-semibold tracking-tight">AceTransact</span>
           </Link>
-
-          {/* Nav Items */}
-          <div className="hidden md:flex items-center gap-1">
-            {navItems.map((item) => {
-              const isActive = pathname === item.href || pathname.startsWith(item.href + '/')
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={`flex items-center gap-2 px-3 py-2 rounded-lg transition-colors ${
-                    isActive
-                      ? 'bg-emerald-600/20 text-emerald-400'
-                      : 'text-slate-400 hover:text-white hover:bg-slate-700/50'
-                  }`}
-                >
-                  <item.icon className="w-4 h-4" />
-                  <span className="text-sm font-medium">{item.label}</span>
-                </Link>
-              )
-            })}
-          </div>
-
-          {/* Right Actions */}
-          <div className="flex items-center gap-4">
-            <Link href="/settings">
-              <Button
-                variant="ghost"
-                size="sm"
-                className="text-slate-400 hover:text-white"
-              >
-                <Settings className="w-4 h-4" />
-              </Button>
-            </Link>
-            <Button
-              size="sm"
-              variant="ghost"
-              onClick={handleLogout}
-              disabled={isLoading}
-              className="text-slate-400 hover:text-white"
-            >
-              <LogOut className="w-4 h-4" />
+          <Button variant="ghost" size="icon" className="size-9 rounded-full text-muted-foreground" onClick={() => setMenuOpen(!menuOpen)} aria-label="Open menu">
+            {menuOpen ? <X className="size-5" /> : <Menu className="size-5" />}
+          </Button>
+        </div>
+        {menuOpen && (
+          <div className="mobile-shell border-t border-border/60 px-5 py-3">
+            <Button variant="ghost" className="w-full justify-start gap-3 text-muted-foreground" onClick={handleLogout} disabled={isLoading}>
+              <LogOut className="size-4" />
+              {isLoading ? 'Signing out…' : 'Sign out'}
             </Button>
           </div>
+        )}
+      </header>
+      <nav className="safe-bottom fixed inset-x-0 bottom-0 z-50 border-t border-border/70 bg-card/95 px-4 pt-2 backdrop-blur-xl md:static md:border-t-0 md:bg-transparent md:px-0 md:pt-0">
+        <div className="mobile-shell flex items-center justify-around md:hidden">
+          {navItems.map((item) => {
+            const active = pathname === item.href || pathname.startsWith(`${item.href}/`)
+            return <Link key={item.href} href={item.href} className={`flex min-w-16 flex-col items-center gap-1 py-1 text-[10px] font-medium transition-colors ${active ? 'text-brand' : 'text-muted-foreground'}`}><item.icon className="size-5" strokeWidth={active ? 2.5 : 1.8} /><span>{item.label}</span></Link>
+          })}
         </div>
-      </div>
-    </nav>
+      </nav>
+    </>
   )
 }
