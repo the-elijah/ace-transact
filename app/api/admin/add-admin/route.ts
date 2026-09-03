@@ -1,4 +1,4 @@
-import { pool } from '@/lib/db'
+import { getClient } from '@/lib/db'
 import { auth } from '@/lib/auth'
 import { headers } from 'next/headers'
 import { NextRequest, NextResponse } from 'next/server'
@@ -16,8 +16,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Check if user is super admin
-    const db = pool
-    const client = await db.getConnection()
+    const client = await getClient()
 
     try {
       const roleResult = await client.query(

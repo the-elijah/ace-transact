@@ -1,7 +1,7 @@
 import { auth } from '@/lib/auth'
 import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
-import { pool } from '@/lib/db'
+import { getClient } from '@/lib/db'
 
 export async function getCurrentUser() {
   const headersList = await headers()
@@ -11,18 +11,17 @@ export async function getCurrentUser() {
 
 export async function getUserRole(userId: string) {
   try {
-    const db = pool
-    const client = await db.getConnection()
+    const db = await getClient()
     try {
-      const result = await client.query(
+      const result = await db.query(
         `SELECT role FROM "userRole" WHERE "userId" = $1 LIMIT 1`,
         [userId]
       )
-      client.release()
       return result.rows[0]?.role || 'user'
     } catch {
-      client.release()
       return 'user'
+    } finally {
+      db.release()
     }
   } catch (error) {
     console.error('Error fetching user role:', error)

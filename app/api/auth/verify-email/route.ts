@@ -1,6 +1,4 @@
-import { pool } from '@/lib/db'
-import { verification, user } from '@/lib/db/schema'
-import { eq } from 'drizzle-orm'
+import { getClient } from '@/lib/db'
 import { NextRequest, NextResponse } from 'next/server'
 
 export async function POST(request: NextRequest) {
@@ -14,8 +12,7 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    const db = pool
-    const client = await db.getConnection()
+    const client = await getClient()
 
     try {
       // Find the verification record

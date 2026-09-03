@@ -1,4 +1,4 @@
-import { pool } from '@/lib/db'
+import { getClient } from '@/lib/db'
 import { auth } from '@/lib/auth'
 import { headers } from 'next/headers'
 import { NextRequest, NextResponse } from 'next/server'
@@ -9,8 +9,7 @@ import { NextRequest, NextResponse } from 'next/server'
  */
 export async function POST(request: NextRequest) {
   try {
-    const db = pool
-    const client = await db.getConnection()
+    const client = await getClient()
 
     try {
       // Check if super admin already exists
@@ -35,17 +34,25 @@ export async function POST(request: NextRequest) {
       }
 
       // Use better-auth to sign up
+      // Note: typed as a minimal callable because the auto-generated
+      // better-auth endpoint types can reject valid sign-up bodies
+      // depending on the zod version pnpm resolved for better-call.
       const headersList = await headers()
-      const response = await auth.api.signUpEmail(
-        {
-          email,
-          password,
-          name,
-        },
-        {
-          headers: headersList,
-        }
-      )
+      const signUp = auth.api.signUpEmail as unknown as (body: {
+        email: string
+        password: string
+        name: string
+        headers?: HeadersInit
+      }) => Promise<{
+        token: string | null
+        user: { id: string; name: string; email: string } | null
+      } | null>
+      const response = await signUp({
+        email,
+        password,
+        name,
+        headers: headersList,
+      })
 
       if (!response || !response.user?.id) {
         return NextResponse.json(

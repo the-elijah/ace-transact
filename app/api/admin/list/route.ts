@@ -1,4 +1,4 @@
-import { pool } from '@/lib/db'
+import { getClient } from '@/lib/db'
 import { auth } from '@/lib/auth'
 import { headers } from 'next/headers'
 import { NextRequest, NextResponse } from 'next/server'
@@ -20,8 +20,7 @@ export async function GET(request: NextRequest) {
       )
     }
 
-    const db = pool
-    const client = await db.getConnection()
+    const client = await getClient()
 
     try {
       // Check if user is super admin
@@ -73,8 +72,7 @@ export async function DELETE(request: NextRequest) {
       )
     }
 
-    const db = pool
-    const client = await db.getConnection()
+    const client = await getClient()
 
     try {
       // Check if user is super admin
