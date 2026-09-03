@@ -1,101 +1,49 @@
-import { auth } from '@/lib/auth'
-import { pool } from '@/lib/db'
-import type { NextRequest } from 'next/server'
-import { NextResponse } from 'next/server'
+import { NextRequest, NextResponse } from 'next/server'
 
-// This will run on every request
-export async function middleware(request: NextRequest) {
+/**
+ * Edge middleware (Next 16 convention: file may be `middleware.ts` or
+ * `proxy.ts`). This must stay LEAN and edge-compatible: it must NOT import
+ * better-auth, `@/lib/db`, `pg`, or any Node-only API — edge workers do not
+ * support them (e.g. jose/DecompressionStream, pg pools).
+ *
+ * Role-based access control is therefore enforced in the Node.js runtime via
+ * the page-level guards in `@/lib/auth-guards` (`requireUser`/`requireRole`),
+ * which are called by the dashboard, admin, super-admin and P2P pages.
+ *
+ * Here we only handle lightweight, stateless redirects that don't need a DB:
+ * the root route, and legacy /settings → /dashboard.
+ */
+export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
 
-  // Only check admin/super-admin routes and init route
+  // Public routes that never need redirect handling
   if (
-    !pathname.startsWith('/admin') &&
-    !pathname.startsWith('/super-admin') &&
-    !pathname.startsWith('/init-super-admin')
+    pathname === '/sign-in' ||
+    pathname === '/sign-up' ||
+    pathname === '/verify-email' ||
+    pathname.startsWith('/api/auth') ||
+    pathname.startsWith('/api/admin') ||
+    pathname.startsWith('/_next') ||
+    pathname.includes('/favicon')
   ) {
     return NextResponse.next()
   }
 
-  // Check if super admin exists first (for init route)
-  if (pathname.startsWith('/init-super-admin')) {
-    try {
-      const db = pool
-      const client = await db.getConnection()
-      try {
-        const result = await client.query(
-          `SELECT "userId" FROM "userRole" WHERE role = 'super_admin' LIMIT 1`
-        )
-        if (result.rows.length > 0) {
-          // Super admin exists, redirect to dashboard
-          return NextResponse.redirect(new URL('/dashboard', request.url))
-        }
-      } finally {
-        client.release()
-      }
-    } catch (error) {
-      console.error('Middleware error checking super admin:', error)
-    }
-    return NextResponse.next()
+  // Root → dashboard (auth pages also redirect to /dashboard when logged in)
+  if (pathname === '/') {
+    return NextResponse.redirect(new URL('/dashboard', request.url))
   }
 
-  // For admin/super-admin routes, check authentication
-  const headersList = request.headers
-  let user
-  
-  try {
-    const sessionData = await auth.api.getSession({
-      headers: headersList,
-    })
-    user = sessionData?.user
-  } catch (error) {
-    console.error('Error getting session in middleware:', error)
-  }
-
-  // Redirect to sign-in if not authenticated
-  if (!user) {
-    return NextResponse.redirect(new URL('/sign-in', request.url))
-  }
-
-  // Check user role for admin/super-admin routes
-  if (pathname.startsWith('/super-admin') || pathname.startsWith('/admin')) {
-    try {
-      const db = pool
-      const client = await db.getConnection()
-      try {
-        const result = await client.query(
-          `SELECT role FROM "userRole" WHERE "userId" = $1`,
-          [user.id]
-        )
-        const userRole = result.rows[0]?.role || 'user'
-
-        // Check if user is super admin
-        if (pathname.startsWith('/super-admin')) {
-          if (userRole !== 'super_admin') {
-            return NextResponse.redirect(new URL('/dashboard', request.url))
-          }
-        }
-        // Check if user is admin or super admin
-        else if (pathname.startsWith('/admin')) {
-          if (userRole !== 'admin' && userRole !== 'super_admin') {
-            return NextResponse.redirect(new URL('/dashboard', request.url))
-          }
-        }
-      } finally {
-        client.release()
-      }
-    } catch (error) {
-      console.error('Error checking user role in middleware:', error)
-      // On error, allow access (fail open rather than blocking)
-    }
+  // Legacy links from the sidebar that no longer have a route
+  if (pathname === '/settings' || pathname === '/portfolio') {
+    return NextResponse.redirect(new URL('/dashboard', request.url))
   }
 
   return NextResponse.next()
 }
 
 export const config = {
-  matcher: [
-    '/admin/:path*',
-    '/super-admin/:path*',
-    '/init-super-admin/:path*',
-  ],
+  runtime: "nodejs",
+  // Match all paths except Next.js internals and static files
+  matcher: ['/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)'],
 }
