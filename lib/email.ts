@@ -1,12 +1,36 @@
 import { Resend } from 'resend'
 
-const resend = new Resend(process.env.RESEND_API_KEY)
+/**
+ * Resend client.
+ *
+ * Constructed lazily (and guarded) so that importing this module never
+ * throws when RESEND_API_KEY is not set (e.g. during `next build` page-data
+ * collection or local dev without env vars). When the key is missing we log
+ * a warning and skip the send so email is non-fatal in non-production
+ * environments. Set RESEND_API_KEY in production to enable delivery.
+ */
+function getResend(): Resend | null {
+  const apiKey = process.env.RESEND_API_KEY
+  if (!apiKey) {
+    return null
+  }
+  return new Resend(apiKey)
+}
 
 export async function sendVerificationEmail(
   email: string,
   name: string,
   verificationUrl: string
 ) {
+  const resend = getResend()
+  if (!resend) {
+    console.warn(
+      '[AceTransact] RESEND_API_KEY is not set — skipping verification email to ' +
+        email
+    )
+    return
+  }
+
   try {
     await resend.emails.send({
       from: process.env.RESEND_FROM_EMAIL || 'onboarding@resend.dev',
