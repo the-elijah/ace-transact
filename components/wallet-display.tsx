@@ -23,6 +23,8 @@ export function WalletDisplay({ address, balance, tokenSymbol, sparklineData }: 
   }
 
   const displayAddress = address.slice(0, 6) + '...' + address.slice(-4)
+  // 1 ETH = $2543.21 USD conversion rate (approximate; kept in sync with the wallet's display currency)
+  const ethUsdRate = 2543.21
   const mockSparklineData = sparklineData || [
     { time: '1', value: 2.4 },
     { time: '2', value: 2.8 },
@@ -54,7 +56,7 @@ export function WalletDisplay({ address, balance, tokenSymbol, sparklineData }: 
         </p>
         <p className="mt-2 text-sm text-slate-400">{tokenSymbol}</p>
         <p className="mt-3 text-2xl font-semibold text-emerald-400">
-          ${(parseFloat(balance) * 2543.21).toFixed(2)} USD
+          ${(parseFloat(balance) * ethUsdRate).toFixed(2)} USD
         </p>
       </div>
 
@@ -63,7 +65,7 @@ export function WalletDisplay({ address, balance, tokenSymbol, sparklineData }: 
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={mockSparklineData}>
             <XAxis dataKey="time" hide />
-            <YAxis hide domain="dataMin-5" />
+            <YAxis hide domain={['dataMin - 0.5', 'dataMax + 0.5']} />
             <Line type="monotone" dataKey="value" stroke="#10b981" dot={false} strokeWidth={2} />
           </LineChart>
         </ResponsiveContainer>
@@ -82,4 +84,4 @@ export function WalletDisplay({ address, balance, tokenSymbol, sparklineData }: 
       </div>
     </Card>
   )
-
+}

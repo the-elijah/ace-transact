@@ -140,7 +140,7 @@ export function BlockchainWallet({ address }: BlockchainWalletProps) {
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={mockSparklineData}>
             <XAxis dataKey="time" hide />
-            <YAxis hide domain="dataMin-5" />
+            <YAxis hide domain={['dataMin - 0.5', 'dataMax + 0.5']} />
             <Line type="monotone" dataKey="value" stroke="#34d399" dot={false} strokeWidth={2} />
           </LineChart>
         </ResponsiveContainer>

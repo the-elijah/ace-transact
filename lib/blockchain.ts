@@ -246,13 +246,13 @@ export async function estimateTransferFee(
 
     if (tokenAddress === TOKEN_ADDRESSES.ETH || tokenAddress === '0x0000000000000000000000000000000000000000') {
       // Estimate native ETH transfer
-      const gasPrice = await provider.getGasPrice()
+      const { gasPrice } = await provider.getFeeData()
       const gasLimit = BigInt(21000) // Standard ETH transfer
-      const fee = gasPrice * gasLimit
+      const fee = (gasPrice ?? BigInt(0)) * gasLimit
 
       return {
         gasLimit: gasLimit.toString(),
-        gasPrice: ethers.formatUnits(gasPrice, 'gwei'),
+        gasPrice: ethers.formatUnits(gasPrice ?? BigInt(0), 'gwei'),
         estimatedFee: ethers.formatEther(fee),
       }
     } else {
@@ -264,12 +264,12 @@ export async function estimateTransferFee(
         from: fromAddress,
       })
 
-      const gasPrice = await provider.getGasPrice()
-      const fee = gasPrice * gasEstimate
+      const { gasPrice } = await provider.getFeeData()
+      const fee = (gasPrice ?? BigInt(0)) * gasEstimate
 
       return {
         gasLimit: gasEstimate.toString(),
-        gasPrice: ethers.formatUnits(gasPrice, 'gwei'),
+        gasPrice: ethers.formatUnits(gasPrice ?? BigInt(0), 'gwei'),
         estimatedFee: ethers.formatEther(fee),
       }
     }
