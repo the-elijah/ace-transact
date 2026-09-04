@@ -14,6 +14,38 @@ import { getClient } from '@/lib/db'
 
 type Role = 'user' | 'admin' | 'super_admin'
 
+/**
+ * TEMPORARY TESTING BYPASS — do not enable in production.
+ *
+ * Set `AUTH_BYPASS=true` (server-side env var) to skip real authentication
+ * for UI testing. While active, every guard short-circuits to a mock
+ * super-admin session, so /dashboard, /p2p, /admin and /super-admin all
+ * render without a logged-in user and without touching the database.
+ *
+ * The flag is intentionally checked as the VERY FIRST thing in each guard —
+ * no session lookup, no DB query, no redirect happens while it is on.
+ * Remove this block (or simply leave the env var unset) to restore real
+ * auth/role enforcement exactly as before.
+ */
+const BYPASS_ENABLED = process.env.AUTH_BYPASS === 'true'
+
+/** Mock user returned while the testing bypass is active. */
+const BYPASS_USER = {
+  id: 'auth-bypass-user',
+  name: 'Test User',
+  email: 'test@acelocal.dev',
+  emailVerified: true,
+  image: null,
+  createdAt: new Date(),
+}
+
+/** Mock super-admin role while the testing bypass is active. */
+const BYPASS_ROLE: Role = 'super_admin'
+
+function bypassSession() {
+  return { user: BYPASS_USER, session: { id: 'auth-bypass-session' }, role: BYPASS_ROLE }
+}
+
 /** Returns the current user's role from the DB (defaults to 'user'). */
 async function getUserRole(userId: string): Promise<Role> {
   const client = await getClient()
@@ -36,6 +68,10 @@ async function getUserRole(userId: string): Promise<Role> {
  *   of redirecting (use on public pages that render differently when logged in).
  */
 export async function requireUser(redirectTo: string | null = '/sign-in') {
+  // TEMPORARY testing bypass — see the note at the top of this file.
+  if (BYPASS_ENABLED) {
+    return bypassSession()
+  }
   const session = await auth.api.getSession({ headers: await headers() })
   if (!session?.user) {
     if (redirectTo !== null) {
@@ -53,6 +89,11 @@ export async function requireUser(redirectTo: string | null = '/sign-in') {
  *   `/dashboard` (the default post-login page).
  */
 export async function requireRole(minRole: Role) {
+  // TEMPORARY testing bypass — see the note at the top of this file.
+  // Returns a mock super-admin, which satisfies every role check.
+  if (BYPASS_ENABLED) {
+    return bypassSession()
+  }
   const session = await auth.api.getSession({ headers: await headers() })
   if (!session?.user) {
     redirect('/sign-in')
