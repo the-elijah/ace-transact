@@ -14,10 +14,22 @@ export function Navigation() {
   const handleLogout = async () => {
     setIsLoading(true)
     try {
-      await authClient.signOut()
+      const result = await authClient.signOut()
+      if (result?.error) {
+        // No real session to end — most likely the TEMPORARY testing bypass
+        // (AUTH_BYPASS=true) is active. Stay inside the app instead of
+        // bouncing to an auth screen. Remove with the bypass once testing is
+        // done.
+        window.location.href = '/dashboard'
+        return
+      }
+      // Real sign-out succeeded — back to the auth screen (production path).
       window.location.href = '/sign-in'
     } catch (error) {
       console.error('Logout failed:', error)
+      // Same as above: no usable session (e.g. bypass active) — stay in-app.
+      window.location.href = '/dashboard'
+    } finally {
       setIsLoading(false)
     }
   }

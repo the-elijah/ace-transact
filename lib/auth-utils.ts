@@ -2,36 +2,25 @@ import { auth } from '@/lib/auth'
 import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { getClient } from '@/lib/db'
+import { AUTH_BYPASS_ENABLED, BYPASS_ROLE, BYPASS_USER } from '@/lib/auth-bypass'
 
 /**
  * TEMPORARY TESTING BYPASS — do not enable in production.
  *
  * Set `AUTH_BYPASS=true` (server-side env var) to skip real authentication
- * for UI testing. While active, every helper below short-circuits to a mock
- * super-admin session — no session lookup and no DB query runs.
+ * for UI testing. While active, the helpers below short-circuit to a mock
+ * super-admin session — no session lookup and no DB query runs, and pages
+ * using them never redirect to the auth screens.
  *
  * The primary gate is lib/auth-guards.ts (used by the page loaders); this
  * file's helpers are kept consistent so any page/route using them behaves
  * the same way during a bypass. Leave the env var unset to restore real
- * auth/role enforcement exactly as before.
+ * auth/role enforcement exactly as before. Shared state lives in
+ * lib/auth-bypass.ts.
  */
-const BYPASS_ENABLED = process.env.AUTH_BYPASS === 'true'
-
-/** Mock user returned while the testing bypass is active. */
-const BYPASS_USER = {
-  id: 'auth-bypass-user',
-  name: 'Test User',
-  email: 'test@acelocal.dev',
-  emailVerified: true,
-  image: null,
-  createdAt: new Date(),
-}
-
-/** Mock super-admin role while the testing bypass is active. */
-const BYPASS_ROLE = 'super_admin'
 
 export async function getCurrentUser() {
-  if (BYPASS_ENABLED) {
+  if (AUTH_BYPASS_ENABLED) {
     return BYPASS_USER
   }
   const headersList = await headers()
@@ -60,7 +49,7 @@ export async function getUserRole(userId: string) {
 }
 
 export async function requireAuth() {
-  if (BYPASS_ENABLED) {
+  if (AUTH_BYPASS_ENABLED) {
     return BYPASS_USER
   }
   const user = await getCurrentUser()
@@ -71,7 +60,7 @@ export async function requireAuth() {
 }
 
 export async function requireAdmin() {
-  if (BYPASS_ENABLED) {
+  if (AUTH_BYPASS_ENABLED) {
     return { user: BYPASS_USER, role: BYPASS_ROLE }
   }
   const user = await requireAuth()
@@ -83,7 +72,7 @@ export async function requireAdmin() {
 }
 
 export async function requireSuperAdmin() {
-  if (BYPASS_ENABLED) {
+  if (AUTH_BYPASS_ENABLED) {
     return { user: BYPASS_USER, role: BYPASS_ROLE }
   }
   const user = await requireAuth()
