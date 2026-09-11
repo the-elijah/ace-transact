@@ -2,10 +2,30 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { Wallet, TrendingUp, BarChart3, Lock, Settings, LogOut } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import {
+  Wallet,
+  TrendingUp,
+  BarChart3,
+  Lock,
+  Settings,
+  LogOut,
+  Search,
+  Bell,
+} from 'lucide-react'
 import { authClient } from '@/lib/auth-client'
 import { useState } from 'react'
+
+const USER_ITEMS = [
+  { href: '/dashboard', icon: Wallet, label: 'Portfolio' },
+  { href: '/p2p', icon: TrendingUp, label: 'Marketplace' },
+  { href: '/settings', icon: Settings, label: 'Settings' },
+]
+
+const ADMIN_ITEMS = [
+  { href: '/super-admin', icon: Lock, label: 'Control' },
+  { href: '/admin', icon: BarChart3, label: 'Business' },
+  { href: '/dashboard', icon: Wallet, label: 'Portfolio' },
+]
 
 export function Navigation() {
   const pathname = usePathname()
@@ -35,91 +55,101 @@ export function Navigation() {
   }
 
   const isAdmin = pathname.includes('/admin') || pathname.includes('/super-admin')
-  const navItems = isAdmin
-    ? [
-        { href: '/super-admin', icon: Lock, label: 'Admin Panel' },
-        { href: '/admin', icon: BarChart3, label: 'Disputes' },
-        { href: '/dashboard', icon: Wallet, label: 'Dashboard' },
-      ]
-    : [
-        { href: '/dashboard', icon: Wallet, label: 'Dashboard' },
-        { href: '/p2p', icon: TrendingUp, label: 'P2P Trading' },
-        { href: '/portfolio', icon: BarChart3, label: 'Portfolio' },
-      ]
+  const navItems = isAdmin ? ADMIN_ITEMS : USER_ITEMS
 
   return (
-    <nav className="sticky top-0 z-50 border-b border-slate-800/80 bg-slate-950/80 backdrop-blur-xl">
-      <div className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8">
-        <div className="flex h-16 items-center justify-between gap-2">
-          <Link href="/dashboard" className="flex items-center gap-2 font-bold text-base sm:text-lg">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-linear-to-br from-emerald-400 to-blue-500 font-bold text-white">
-              ⚡
-            </div>
-            <span className="text-white">AceTransact</span>
+    <>
+      {/* ---------------------------------------------------------------- */}
+      {/* Top bar                                                          */}
+      {/* ---------------------------------------------------------------- */}
+      <header className="sticky top-0 z-50 px-3 pt-3 sm:px-5 sm:pt-4">
+        <div className="ace-glass mx-auto flex h-14 max-w-6xl items-center gap-3 rounded-full px-3 sm:h-16 sm:gap-4 sm:px-5">
+          <Link href="/dashboard" className="flex shrink-0 items-center gap-2.5">
+            <span
+              className="flex h-9 w-9 items-center justify-center rounded-full text-base font-extrabold sm:h-10 sm:w-10 sm:text-lg"
+              style={{
+                background: 'linear-gradient(145deg, #8c6f58 0%, #6f5541 100%)',
+                color: '#fff7f0',
+                boxShadow: '0 10px 20px -10px rgba(44,12,4,.7)',
+              }}
+            >
+              A
+            </span>
+            <span className="ace-on-dark hidden text-[1.05rem] font-bold tracking-tight sm:block">
+              AceTransact
+            </span>
           </Link>
 
-          <div className="flex items-center gap-1 sm:gap-2">
-            <Link href="/settings">
-              <Button
-                variant="ghost"
-                size="sm"
-                className="h-9 w-9 rounded-full p-0 text-slate-400 hover:text-white"
-              >
-                <Settings className="h-4 w-4" />
-              </Button>
-            </Link>
-            <Button
-              size="sm"
-              variant="ghost"
+          {/* Search pill (reference: white rounded search field). */}
+          <div className="relative mx-auto hidden w-full max-w-md items-center md:flex">
+            <Search className="pointer-events-none absolute left-4 h-4 w-4 text-[#b3a397]" />
+            <div className="h-11 w-full rounded-full bg-white pl-11 pr-4 text-[0.95rem] leading-[2.75rem] text-[#b3a397] shadow-[0_14px_30px_-18px_rgba(44,12,4,.8)]">
+              Search
+            </div>
+          </div>
+
+          <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
+            <button
+              type="button"
+              aria-label="Notifications"
+              className="ace-glass-strong flex h-9 w-9 items-center justify-center rounded-full transition hover:brightness-110 sm:h-10 sm:w-10"
+            >
+              <Bell className="h-4 w-4 text-[#fff7f0]" />
+            </button>
+            <button
+              type="button"
               onClick={handleLogout}
               disabled={isLoading}
-              className="h-9 w-9 rounded-full p-0 text-slate-400 hover:text-white"
+              aria-label="Sign out"
+              className="ace-glass-strong flex h-9 w-9 items-center justify-center rounded-full transition hover:brightness-110 disabled:opacity-50 sm:h-10 sm:w-10"
             >
-              <LogOut className="h-4 w-4" />
-            </Button>
+              <LogOut className="h-4 w-4 text-[#fff7f0]" />
+            </button>
+            <span
+              className="flex h-9 w-9 items-center justify-center rounded-full text-sm font-bold sm:h-10 sm:w-10"
+              style={{ background: '#d2b48c', color: '#1c1310' }}
+            >
+              AC
+            </span>
           </div>
         </div>
+      </header>
 
-        <div className="flex gap-2 overflow-x-auto pb-3 md:hidden">
+      {/* ---------------------------------------------------------------- */}
+      {/* Vertical glass rail (reference: rotated side navigation)         */}
+      {/* ---------------------------------------------------------------- */}
+      <nav
+        aria-label="Primary"
+        className="fixed left-3 top-1/2 z-40 hidden -translate-y-1/2 md:block lg:left-4"
+      >
+        <div className="ace-glass flex flex-col items-center gap-2 rounded-[28px] py-4">
           {navItems.map((item) => {
-            const isActive = pathname === item.href || pathname.startsWith(item.href + '/')
+            const isActive =
+              pathname === item.href || pathname.startsWith(item.href + '/')
             return (
               <Link
                 key={item.href}
                 href={item.href}
-                className={`flex min-w-max items-center gap-2 rounded-full px-3 py-2 text-sm transition-colors ${
-                  isActive
-                    ? 'bg-emerald-600/20 text-emerald-400'
-                    : 'text-slate-400 hover:bg-slate-800 hover:text-white'
+                aria-current={isActive ? 'page' : undefined}
+                className={`group flex w-14 flex-col items-center gap-2 rounded-[20px] py-3 transition ${
+                  isActive ? 'ace-glass-strong' : 'hover:bg-white/10'
                 }`}
               >
-                <item.icon className="h-4 w-4" />
-                <span>{item.label}</span>
+                <item.icon
+                  className={`h-[18px] w-[18px] ${isActive ? 'text-[#fff7f0]' : 'text-[#fff7f0]/60'}`}
+                />
+                <span
+                  className={`ace-rail-label text-[0.7rem] font-semibold uppercase ${
+                    isActive ? 'text-[#fff7f0]' : 'text-[#fff7f0]/60'
+                  }`}
+                >
+                  {item.label}
+                </span>
               </Link>
             )
           })}
         </div>
-
-        <div className="hidden md:flex items-center gap-1 py-2">
-          {navItems.map((item) => {
-            const isActive = pathname === item.href || pathname.startsWith(item.href + '/')
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
-                  isActive
-                    ? 'bg-emerald-600/20 text-emerald-400'
-                    : 'text-slate-400 hover:bg-slate-800 hover:text-white'
-                }`}
-              >
-                <item.icon className="h-4 w-4" />
-                <span>{item.label}</span>
-              </Link>
-            )
-          })}
-        </div>
-      </div>
-    </nav>
+      </nav>
+    </>
   )
 }
