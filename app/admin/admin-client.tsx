@@ -1,166 +1,82 @@
 'use client'
 
 import { useState } from 'react'
+import { AlertCircle, BarChart3, CheckCircle2, FileCheck, TrendingUp, Users, XCircle } from 'lucide-react'
 import { KYCVerification } from '@/components/kyc-verification'
 import { DisputeResolution } from '@/components/dispute-resolution'
-import { Card } from '@/components/ui/card'
-import { BarChart3, FileCheck, AlertCircle } from 'lucide-react'
+import { AceCard, BadgeIcon, ListRow, PageHeader, ProgressRow, StatCard, TabBar } from '@/components/ace-ui'
 
-type AdminTab = 'kyc' | 'disputes' | 'overview'
+type AdminTab = 'overview' | 'kyc' | 'disputes'
+
+const TABS = [
+  { id: 'overview' as const, label: 'Overview', icon: <BarChart3 className="h-4 w-4" /> },
+  { id: 'kyc' as const, label: 'KYC Verification', icon: <FileCheck className="h-4 w-4" /> },
+  { id: 'disputes' as const, label: 'Disputes', icon: <AlertCircle className="h-4 w-4" /> },
+]
 
 export default function AdminClient() {
   const [activeTab, setActiveTab] = useState<AdminTab>('overview')
 
   return (
-    <main className="min-h-screen bg-slate-950 text-white">
-      {/* Header */}
-      <div className="border-b border-slate-800 bg-slate-900/50 backdrop-blur-sm sticky top-16 z-40">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-          <div>
-            <h1 className="text-3xl font-bold text-white flex items-center gap-2">
-              <BarChart3 className="w-8 h-8 text-blue-400" />
-              Business Admin Portal
-            </h1>
-            <p className="text-slate-400 mt-1">Manage KYC verification and dispute resolution</p>
-          </div>
-        </div>
-      </div>
+    <div className="ace-page space-y-6">
+      <PageHeader
+        eyebrow="Operations"
+        title="Business Admin Portal"
+        subtitle="Manage KYC verification and dispute resolution."
+        search="Search users or trades"
+      />
 
-      {/* Navigation Tabs */}
-      <div className="border-b border-slate-800 bg-slate-900/50 sticky top-[calc(64px+24px)] z-30">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex gap-8">
-            <button
-              onClick={() => setActiveTab('overview')}
-              className={`py-4 px-2 border-b-2 transition-colors font-medium ${
-                activeTab === 'overview'
-                  ? 'border-emerald-500 text-white'
-                  : 'border-transparent text-slate-400 hover:text-white'
-              }`}
-            >
-              Overview
-            </button>
-            <button
-              onClick={() => setActiveTab('kyc')}
-              className={`py-4 px-2 border-b-2 transition-colors font-medium flex items-center gap-2 ${
-                activeTab === 'kyc'
-                  ? 'border-emerald-500 text-white'
-                  : 'border-transparent text-slate-400 hover:text-white'
-              }`}
-            >
-              <FileCheck className="w-4 h-4" />
-              KYC Verification
-            </button>
-            <button
-              onClick={() => setActiveTab('disputes')}
-              className={`py-4 px-2 border-b-2 transition-colors font-medium flex items-center gap-2 ${
-                activeTab === 'disputes'
-                  ? 'border-emerald-500 text-white'
-                  : 'border-transparent text-slate-400 hover:text-white'
-              }`}
-            >
-              <AlertCircle className="w-4 h-4" />
-              Disputes
-            </button>
-          </div>
-        </div>
-      </div>
+      <TabBar tabs={TABS} active={activeTab} onChange={setActiveTab} />
 
-      {/* Content */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {activeTab === 'overview' && (
-          <div className="space-y-8">
-            {/* Stats Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-              <Card className="bg-slate-800 border-slate-700 p-6">
-                <p className="text-sm text-slate-400 mb-2">Total Users</p>
-                <p className="text-3xl font-bold text-blue-400">2,547</p>
-                <p className="text-xs text-slate-500 mt-2">+124 this month</p>
-              </Card>
-              <Card className="bg-slate-800 border-slate-700 p-6">
-                <p className="text-sm text-slate-400 mb-2">KYC Approved</p>
-                <p className="text-3xl font-bold text-emerald-400">1,842</p>
-                <p className="text-xs text-slate-500 mt-2">72.4% approval rate</p>
-              </Card>
-              <Card className="bg-slate-800 border-slate-700 p-6">
-                <p className="text-sm text-slate-400 mb-2">Active Disputes</p>
-                <p className="text-3xl font-bold text-amber-400">23</p>
-                <p className="text-xs text-slate-500 mt-2">Avg resolution: 4.2 hrs</p>
-              </Card>
-              <Card className="bg-slate-800 border-slate-700 p-6">
-                <p className="text-sm text-slate-400 mb-2">Platform Volume</p>
-                <p className="text-3xl font-bold text-purple-400">$18.2M</p>
-                <p className="text-xs text-slate-500 mt-2">+8.3% this week</p>
-              </Card>
+      {activeTab === 'overview' && (
+        <div className="space-y-6">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <StatCard label="Total users" value="2,547" hint="+124 this month" icon={<Users className="h-4 w-4" />} />
+            <StatCard label="KYC approved" value="1,842" hint="72.4% approval rate" icon={<CheckCircle2 className="h-4 w-4" />} />
+            <StatCard label="Active disputes" value="23" hint="Avg resolution: 4.2 hrs" icon={<AlertCircle className="h-4 w-4" />} />
+            <StatCard label="Platform volume" value="$18.2M" hint="+8.3% this week" icon={<TrendingUp className="h-4 w-4" />} />
+          </div>
+
+          <AceCard badge={<BadgeIcon icon={<span className="text-lg">🩺</span>} />} className="p-6">
+            <h2 className="ace-section-title">System health</h2>
+            <div className="mt-5 space-y-5">
+              <ProgressRow label="KYC Processing" hint="71 pending reviews" value={75} />
+              <ProgressRow label="Dispute Resolution" hint="8 open disputes" value={25} />
+              <ProgressRow label="System Uptime" hint="99.97% this month" value={99.97} />
             </div>
+          </AceCard>
 
-            {/* Quick Actions */}
-            <Card className="bg-slate-800 border-slate-700 p-6">
-              <h3 className="text-lg font-semibold text-white mb-4">System Health</h3>
-              <div className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="font-medium text-white">KYC Processing</p>
-                    <p className="text-sm text-slate-400">71 pending reviews</p>
-                  </div>
-                  <div className="w-32 h-2 bg-slate-700 rounded-full overflow-hidden">
-                    <div className="w-3/4 h-full bg-gradient-to-r from-amber-500 to-amber-400" />
-                  </div>
-                </div>
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="font-medium text-white">Dispute Resolution</p>
-                    <p className="text-sm text-slate-400">8 open disputes</p>
-                  </div>
-                  <div className="w-32 h-2 bg-slate-700 rounded-full overflow-hidden">
-                    <div className="w-1/4 h-full bg-gradient-to-r from-red-500 to-red-400" />
-                  </div>
-                </div>
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="font-medium text-white">System Uptime</p>
-                    <p className="text-sm text-slate-400">99.97% this month</p>
-                  </div>
-                  <div className="w-32 h-2 bg-slate-700 rounded-full overflow-hidden">
-                    <div className="w-full h-full bg-gradient-to-r from-emerald-500 to-emerald-400" />
-                  </div>
-                </div>
-              </div>
-            </Card>
+          <AceCard className="p-6">
+            <h2 className="ace-section-title">Recent activity</h2>
+            <div className="mt-4 space-y-3">
+              <ListRow
+                icon={<CheckCircle2 className="h-4 w-4" />}
+                title="KYC Approved: john_doe"
+                subtitle="2 minutes ago"
+                value="✓"
+                valueTone="green"
+              />
+              <ListRow
+                icon={<AlertCircle className="h-4 w-4" />}
+                title="Dispute Created: Trade #12345"
+                subtitle="5 minutes ago"
+                value="!"
+                valueTone="red"
+              />
+              <ListRow
+                icon={<XCircle className="h-4 w-4" />}
+                title="KYC Rejected: crypto_user"
+                subtitle="12 minutes ago"
+                value="✕"
+                valueTone="red"
+              />
+            </div>
+          </AceCard>
+        </div>
+      )}
 
-            {/* Recent Activity */}
-            <Card className="bg-slate-800 border-slate-700 p-6">
-              <h3 className="text-lg font-semibold text-white mb-4">Recent Activity</h3>
-              <div className="space-y-3">
-                <div className="flex items-center justify-between p-3 bg-slate-900 rounded-lg">
-                  <div>
-                    <p className="text-white font-medium">KYC Approved: john_doe</p>
-                    <p className="text-xs text-slate-400">2 minutes ago</p>
-                  </div>
-                  <span className="text-emerald-400 text-sm font-semibold">✓</span>
-                </div>
-                <div className="flex items-center justify-between p-3 bg-slate-900 rounded-lg">
-                  <div>
-                    <p className="text-white font-medium">Dispute Created: Trade #12345</p>
-                    <p className="text-xs text-slate-400">5 minutes ago</p>
-                  </div>
-                  <span className="text-red-400 text-sm font-semibold">!</span>
-                </div>
-                <div className="flex items-center justify-between p-3 bg-slate-900 rounded-lg">
-                  <div>
-                    <p className="text-white font-medium">KYC Rejected: crypto_user</p>
-                    <p className="text-xs text-slate-400">12 minutes ago</p>
-                  </div>
-                  <span className="text-red-400 text-sm font-semibold">✕</span>
-                </div>
-              </div>
-            </Card>
-          </div>
-        )}
-
-        {activeTab === 'kyc' && <KYCVerification />}
-        {activeTab === 'disputes' && <DisputeResolution />}
-      </div>
-    </main>
+      {activeTab === 'kyc' && <KYCVerification />}
+      {activeTab === 'disputes' && <DisputeResolution />}
+    </div>
   )
 }

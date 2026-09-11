@@ -3,7 +3,31 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/*
+ * AceTransact — "warm roast" design system.
+ * Remade to match the four supplied reference screens: a deep espresso /
+ * terracotta canvas with soft light pools, glassmorphic chrome, a white pill
+ * search field, and pure-white oversized cards (radius 30px, soft deep shadow)
+ * that can carry a circular clay corner badge, tan chips and a clay pill CTA.
+ */
+
 @theme inline {
+  --color-ink: #1c1310;
+  --color-ink-soft: #4a3a32;
+  --color-muted-ink: #7a675c;
+  --color-clay: #8c6f58;
+  --color-clay-deep: #6f5541;
+  --color-tan: #d2b48c;
+  --color-tan-soft: #f3e7dc;
+  --color-cream: #fff7f0;
+  --color-gold: #e8b44d;
+  --color-roast-900: #2a0d06;
+  --color-roast-800: #3a1409;
+  --color-roast-700: #4b1e11;
+  --color-roast-600: #8e3d23;
+  --color-roast-500: #c47c54;
+  --font-display: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
+
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -44,111 +68,65 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
+/*
+ * The shadcn primitives (Card / Button / Input / Badge / Select) read these
+ * tokens, so they are re-pointed at the warm-roast palette: white surfaces,
+ * espresso ink, clay accents. The design is a single light-card theme, so no
+ * dark-mode override is applied (— the previous prefers-color-scheme flip is
+ * deliberately gone).
+ */
 :root {
   color-scheme: light;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --background: #2a0d06;
+  --foreground: #1c1310;
+  --card: #ffffff;
+  --card-foreground: #1c1310;
+  --popover: #ffffff;
+  --popover-foreground: #1c1310;
+  --primary: #8c6f58;
+  --primary-foreground: #fff7f0;
+  --secondary: #f3e7dc;
+  --secondary-foreground: #4a3a32;
+  --muted: #faf2ea;
+  --muted-foreground: #7a675c;
+  --accent: #f3e7dc;
+  --accent-foreground: #4a3a32;
+  --destructive: #b3452f;
+  --border: #eadfd4;
+  --input: #f3e7dc;
+  --ring: #8c6f58;
+  --chart-1: #8c6f58;
+  --chart-2: #d2b48c;
+  --chart-3: #c47c54;
+  --chart-4: #e8b44d;
+  --chart-5: #6f5541;
+  --radius: 0.75rem;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #1c1310;
+  --sidebar-primary: #8c6f58;
+  --sidebar-primary-foreground: #fff7f0;
+  --sidebar-accent: #f3e7dc;
+  --sidebar-accent-foreground: #4a3a32;
+  --sidebar-border: #eadfd4;
+  --sidebar-ring: #8c6f58;
+
+  /* Layout metrics for the app shell (top bar + vertical rail + tab bar). */
+  --ace-topbar-h: 74px;
+  --ace-rail-w: 62px;
+  --ace-tabbar-h: 76px;
+
+  /* Component metrics. The badge is docked into a circular notch cut out of
+     the card's top-right corner, with a uniform ring gap around it. */
+  --ace-r-card: 30px;
+  --ace-badge: 44px;
+  --ace-notch-r: 30px;
+  --ace-shadow-card: 0 15px 35px -10px rgba(12, 4, 1, 0.55), 0 4px 12px -6px rgba(12, 4, 1, 0.4);
+  --ace-field: #faf2ea;
 }
 
-.dark {
-  color-scheme: dark;
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not(.light) {
-    color-scheme: dark;
-    --background: oklch(0.145 0 0);
-    --foreground: oklch(0.985 0 0);
-    --card: oklch(0.205 0 0);
-    --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.205 0 0);
-    --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.922 0 0);
-    --primary-foreground: oklch(0.205 0 0);
-    --secondary: oklch(0.269 0 0);
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
-    --accent: oklch(0.269 0 0);
-    --accent-foreground: oklch(0.985 0 0);
-    --destructive: oklch(0.704 0.191 22.216);
-    --border: oklch(1 0 0 / 10%);
-    --input: oklch(1 0 0 / 15%);
-    --ring: oklch(0.556 0 0);
-    --chart-1: oklch(0.87 0 0);
-    --chart-2: oklch(0.556 0 0);
-    --chart-3: oklch(0.439 0 0);
-    --chart-4: oklch(0.371 0 0);
-    --chart-5: oklch(0.269 0 0);
-    --sidebar: oklch(0.205 0 0);
-    --sidebar-foreground: oklch(0.985 0 0);
-    --sidebar-primary: oklch(0.488 0.243 264.376);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.269 0 0);
-    --sidebar-accent-foreground: oklch(0.985 0 0);
-    --sidebar-border: oklch(1 0 0 / 10%);
-    --sidebar-ring: oklch(0.556 0 0);
+@media (min-width: 768px) {
+  :root {
+    --ace-rail-w: 84px;
   }
 }
 
@@ -157,6 +135,836 @@
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground overflow-x-hidden;
+    @apply bg-background text-foreground;
   }
+}
+
+/* ---------------------------------------------------------------- canvas -- */
+
+.ace-canvas {
+  min-height: 100vh;
+  font-family: var(--font-display);
+  color: #fff7f0;
+  background-color: #35150c;
+  background-image:
+    radial-gradient(120% 90% at 6% 2%, rgba(196, 124, 84, 0.55) 0%, rgba(196, 124, 84, 0) 58%),
+    radial-gradient(95% 75% at 94% 20%, rgba(142, 61, 35, 0.8) 0%, rgba(142, 61, 35, 0) 62%),
+    radial-gradient(110% 85% at 50% 106%, rgba(58, 20, 9, 0.95) 0%, rgba(58, 20, 9, 0) 62%),
+    linear-gradient(160deg, #4b1e11 0%, #3a1409 46%, #2a0d06 100%);
+  background-attachment: fixed;
+  overflow-x: hidden;
+}
+
+/* ------------------------------------------------------------------ shell -- */
+
+.ace-topbar {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 50;
+  height: var(--ace-topbar-h);
+  border-bottom: 1px solid rgba(255, 247, 240, 0.12);
+  background: rgba(42, 13, 6, 0.55);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.ace-topbar-inner {
+  display: flex;
+  height: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 16px;
+}
+
+@media (min-width: 768px) {
+  .ace-topbar-inner {
+    padding: 0 26px;
+  }
+}
+
+.ace-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ace-brand-mark {
+  display: grid;
+  height: 38px;
+  width: 38px;
+  place-items: center;
+  border-radius: 13px;
+  font-size: 1.1rem;
+  background: linear-gradient(145deg, #c47c54 0%, #8a4a2a 100%);
+  box-shadow: 0 10px 20px -10px rgba(0, 0, 0, 0.8);
+}
+
+.ace-brand-name {
+  font-size: 1.02rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: #fff7f0;
+}
+
+@media (max-width: 420px) {
+  .ace-brand-name {
+    display: none;
+  }
+}
+
+.ace-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ace-icon-btn {
+  display: grid;
+  height: 40px;
+  width: 40px;
+  place-items: center;
+  border-radius: 9999px;
+  color: #fff7f0;
+  background: rgba(255, 247, 240, 0.1);
+  border: 1px solid rgba(255, 247, 240, 0.16);
+  transition: background 0.18s ease, color 0.18s ease;
+}
+
+.ace-icon-btn:hover {
+  background: rgba(255, 247, 240, 0.2);
+}
+
+.ace-avatar {
+  display: grid;
+  height: 40px;
+  width: 40px;
+  place-items: center;
+  border-radius: 9999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #3a1409;
+  background: linear-gradient(145deg, #f3e7dc 0%, #d2b48c 100%);
+  border: 2px solid rgba(255, 247, 240, 0.65);
+}
+
+/* Vertical navigation rail (rotated labels, per the references). */
+.ace-rail {
+  position: fixed;
+  left: 0;
+  top: var(--ace-topbar-h);
+  bottom: 0;
+  z-index: 40;
+  width: var(--ace-rail-w);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 4px;
+  padding: 22px 0;
+}
+
+.ace-rail::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: 14%;
+  height: 72%;
+  width: 2px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.42);
+}
+
+.ace-rail-item {
+  position: relative;
+  display: flex;
+  width: 100%;
+  height: 92px;
+  align-items: center;
+  justify-content: center;
+}
+
+.ace-rail-label {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: rgba(255, 247, 240, 0.6);
+  transition: color 0.18s ease;
+  white-space: nowrap;
+}
+
+.ace-rail-item:hover .ace-rail-label {
+  color: #fff7f0;
+}
+
+.ace-rail-item[data-active='true'] .ace-rail-label {
+  color: #fff7f0;
+}
+
+.ace-rail-pill {
+  position: absolute;
+  inset: 8px 9px;
+  border-radius: 14px;
+  background: rgba(122, 88, 74, 0.55);
+  border: 1px solid rgba(255, 247, 240, 0.16);
+}
+
+/* Bottom glass tab bar (small screens). */
+.ace-tabbar {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  gap: 2px;
+  height: var(--ace-tabbar-h);
+  padding: 0 8px;
+  border-radius: 26px;
+  border: 1px solid rgba(255, 247, 240, 0.16);
+  background: rgba(42, 13, 6, 0.72);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.9);
+}
+
+.ace-tabbar-item {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border-radius: 18px;
+  padding: 8px 4px;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: rgba(255, 247, 240, 0.62);
+  transition: color 0.18s ease, background 0.18s ease;
+}
+
+.ace-tabbar-item[data-active='true'] {
+  color: #fff7f0;
+  background: rgba(122, 88, 74, 0.5);
+}
+
+@media (min-width: 768px) {
+  .ace-tabbar {
+    display: none;
+  }
+}
+
+.ace-main {
+  padding-top: calc(var(--ace-topbar-h) + 6px);
+  padding-left: var(--ace-rail-w);
+  padding-bottom: calc(var(--ace-tabbar-h) + 28px);
+}
+
+@media (min-width: 768px) {
+  .ace-main {
+    padding-bottom: 56px;
+  }
+}
+
+.ace-page {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 18px 14px 24px;
+}
+
+@media (min-width: 640px) {
+  .ace-page {
+    padding: 22px 22px 30px;
+  }
+}
+
+/* ------------------------------------------------------------- typography -- */
+
+.ace-display {
+  font-size: clamp(1.7rem, 6vw, 2.5rem);
+  font-weight: 700;
+  line-height: 1.03;
+  letter-spacing: -0.02em;
+  color: #fff7f0;
+}
+
+.ace-display-soft {
+  font-size: clamp(1.4rem, 5vw, 2rem);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  color: rgba(255, 247, 240, 0.72);
+}
+
+.ace-on-dark-soft {
+  color: rgba(255, 247, 240, 0.68);
+}
+
+.ace-section-title {
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: #1c1310;
+}
+
+.ace-label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #7a675c;
+}
+
+.ace-value {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #1c1310;
+}
+
+/* ---------------------------------------------------------------- surface -- */
+
+/* Plain white card: radius 30px + the reference's soft, deep shadow. */
+.ace-card {
+  position: relative;
+  border-radius: var(--ace-r-card);
+  background: #ffffff;
+  color: #1c1310;
+  box-shadow: var(--ace-shadow-card);
+}
+
+/* Notched card: a circular bite is cut out of the top-right corner so the
+   clay badge can dock into it. The wrapper carries a drop-shadow filter so
+   the shadow follows the notched silhouette instead of the raw box. */
+.ace-notch-wrap {
+  position: relative;
+  filter: drop-shadow(0 15px 26px rgba(12, 4, 1, 0.55));
+}
+
+.ace-notch-card {
+  position: relative;
+  border-radius: var(--ace-r-card);
+  background: #ffffff;
+  color: #1c1310;
+  -webkit-mask-image: radial-gradient(
+    circle var(--ace-notch-r) at 100% 0,
+    transparent 99.4%,
+    #000 100%
+  );
+  mask-image: radial-gradient(
+    circle var(--ace-notch-r) at 100% 0,
+    transparent 99.4%,
+    #000 100%
+  );
+}
+
+.ace-corner-badge {
+  position: absolute;
+  top: calc(var(--ace-badge) / -2);
+  right: calc(var(--ace-badge) / -2);
+  display: grid;
+  height: var(--ace-badge);
+  width: var(--ace-badge);
+  place-items: center;
+  border-radius: 9999px;
+  color: #fff7f0;
+  background: linear-gradient(145deg, #b07c58 0%, #8a5233 100%);
+  box-shadow: 0 8px 18px -8px rgba(12, 4, 1, 0.9);
+}
+
+/* Reusable soft inner panel (the "tan field" surface from the references). */
+.ace-panel {
+  border-radius: 22px;
+  background: #faf2ea;
+}
+
+.ace-panel-strong {
+  border-radius: 22px;
+  background: #f3e7dc;
+}
+
+/* --------------------------------------------------------------- controls -- */
+
+.ace-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 48px;
+  padding: 0 24px;
+  border-radius: 9999px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: #fff7f0;
+  background: linear-gradient(140deg, #96775e 0%, #7a5c45 55%, #6a4c37 100%);
+  box-shadow: 0 14px 26px -12px rgba(12, 4, 1, 0.85);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+  white-space: nowrap;
+}
+
+.ace-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 18px 30px -12px rgba(12, 4, 1, 0.9);
+}
+
+.ace-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.ace-btn-soft {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 48px;
+  padding: 0 22px;
+  border-radius: 9999px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: #4a3a32;
+  background: #f3e7dc;
+  transition: background 0.15s ease;
+}
+
+.ace-btn-soft:hover {
+  background: #ece0d4;
+}
+
+/* Square +/− chips from the reference quantity stepper. */
+.ace-chip {
+  display: grid;
+  height: 40px;
+  width: 40px;
+  place-items: center;
+  border-radius: 10px;
+  font-weight: 700;
+  color: #fff7f0;
+  background: linear-gradient(140deg, #96775e, #7a5c45);
+  transition: filter 0.15s ease;
+}
+
+.ace-chip:hover {
+  filter: brightness(1.07);
+}
+
+.ace-chip-soft {
+  display: grid;
+  height: 40px;
+  width: 40px;
+  place-items: center;
+  border-radius: 10px;
+  font-weight: 700;
+  color: #5a4436;
+  background: #dcc9b2;
+  transition: filter 0.15s ease;
+}
+
+.ace-chip-soft:hover {
+  filter: brightness(1.05);
+}
+
+.ace-field {
+  height: 50px;
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  border-radius: 18px;
+  background: var(--ace-field);
+  padding: 0 16px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #1c1310;
+  outline: none;
+}
+
+.ace-field::placeholder {
+  color: #b3a397;
+  font-weight: 500;
+}
+
+.ace-field:focus {
+  box-shadow: 0 0 0 2px rgba(140, 111, 88, 0.4);
+}
+
+textarea.ace-field {
+  min-height: 92px;
+  padding: 14px 16px;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+select.ace-field {
+  appearance: none;
+  cursor: pointer;
+}
+
+/* White pill search field (reference header). */
+.ace-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 52px;
+  padding: 0 18px;
+  border-radius: 16px;
+  background: #ffffff;
+  border: 1px solid rgba(28, 19, 16, 0.08);
+  box-shadow: 0 10px 24px -16px rgba(12, 4, 1, 0.7);
+}
+
+.ace-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: #1c1310;
+  outline: none;
+}
+
+.ace-search input::placeholder {
+  color: #9c8c80;
+}
+
+/* ----------------------------------------------------------------- pieces -- */
+
+.ace-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 9999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: #5a4436;
+  background: #f0e2d3;
+}
+
+.ace-tag-strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 9999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #fff7f0;
+  background: linear-gradient(140deg, #96775e, #7a5c45);
+}
+
+.ace-tag-gold {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 9999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #5a3f10;
+  background: #f6e3bd;
+}
+
+.ace-tag-green {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 9999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #2f6040;
+  background: #dceade;
+}
+
+.ace-tag-red {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 9999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #8d3320;
+  background: #f6dcd5;
+}
+
+.ace-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border-radius: 20px;
+  background: #faf2ea;
+  padding: 13px 15px;
+  transition: background 0.15s ease;
+}
+
+.ace-row:hover {
+  background: #f5ebe1;
+}
+
+.ace-tabstrip {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+
+.ace-tabstrip::-webkit-scrollbar {
+  height: 0;
+}
+
+.ace-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 18px;
+  border-radius: 9999px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  white-space: nowrap;
+  color: #fff7f0;
+  background: rgba(255, 247, 240, 0.11);
+  border: 1px solid rgba(255, 247, 240, 0.16);
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.ace-tab:hover {
+  background: rgba(255, 247, 240, 0.2);
+}
+
+.ace-tab[data-active='true'] {
+  color: #3a1409;
+  background: #fff7f0;
+  border-color: #fff7f0;
+}
+
+.ace-progress {
+  height: 8px;
+  width: 100%;
+  border-radius: 9999px;
+  background: #f0e2d3;
+  overflow: hidden;
+}
+
+.ace-progress > span {
+  display: block;
+  height: 100%;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, #c47c54, #8c6f58);
+}
+
+.ace-divider {
+  height: 1px;
+  width: 100%;
+  background: #eadfd4;
+}
+
+.ace-scroll-x {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.ace-scroll-x::-webkit-scrollbar {
+  height: 0;
+}
+
+/*
+ * --------------------------------------------------------------------------
+ * Legacy dark-utility remap.
+ *
+ * The pre-existing feature components (KYC review, dispute resolution, RBAC,
+ * audit logs, admin management, blockchain wallet) were written against the
+ * old dark slate theme and are left functionally untouched. Everything inside
+ * `.ace-main` that still uses those utility names is re-pointed at the
+ * warm-roast palette, so those screens inherit the new design instead of
+ * rendering as dark slabs on the light canvas.
+ * --------------------------------------------------------------------------
+ */
+
+.ace-main .bg-slate-950,
+.ace-main .bg-slate-900,
+.ace-main .bg-slate-900\/50,
+.ace-main .bg-slate-900\/20,
+.ace-main .bg-slate-800,
+.ace-main .bg-slate-800\/50,
+.ace-main .bg-slate-700,
+.ace-main .bg-slate-700\/30,
+.ace-main .bg-slate-700\/80,
+.ace-main .bg-slate-600 {
+  background-color: #ffffff !important;
+}
+
+.ace-main .bg-slate-700,
+.ace-main .bg-slate-700\/30,
+.ace-main .bg-slate-700\/80,
+.ace-main .bg-slate-600,
+.ace-main .bg-slate-800\/50 {
+  background-color: #faf2ea !important;
+}
+
+.ace-main [class*='bg-linear-to-'],
+.ace-main [class*='bg-gradient-to-'] {
+  background-image: none !important;
+  background-color: #faf2ea !important;
+}
+
+/* Avatar / icon circles that used to be purple/blue/cyan gradients. */
+.ace-main [class*='from-purple-400'],
+.ace-main [class*='from-blue-400'],
+.ace-main [class*='from-cyan-400'],
+.ace-main [class*='from-emerald-400'] {
+  background-image: none !important;
+  background-color: #d2b48c !important;
+  color: #3a1409 !important;
+}
+
+/* Health / progress bars keep a warm accent ramp. */
+.ace-main [class*='from-amber-500'] {
+  background-image: none !important;
+  background-color: #d9a13f !important;
+}
+
+.ace-main [class*='from-red-500'] {
+  background-image: none !important;
+  background-color: #b3452f !important;
+}
+
+.ace-main [class*='from-emerald-500 to-emerald-400'] {
+  background-image: none !important;
+  background-color: #4f8a63 !important;
+}
+
+.ace-main .bg-slate-700.overflow-hidden,
+.ace-main .bg-slate-700.rounded-full {
+  background-color: #f0e2d3 !important;
+}
+
+.ace-main .text-white,
+.ace-main .text-slate-100,
+.ace-main .text-slate-200,
+.ace-main .text-slate-300 {
+  color: #1c1310 !important;
+}
+
+.ace-main .text-slate-400,
+.ace-main .text-slate-500,
+.ace-main .text-slate-600 {
+  color: #7a675c !important;
+}
+
+.ace-main .border-slate-800,
+.ace-main .border-slate-700,
+.ace-main .border-slate-600,
+.ace-main .border-slate-800\/80 {
+  border-color: #eadfd4 !important;
+}
+
+.ace-main .bg-slate-700.overflow-hidden {
+  background-color: #f0e2d3 !important;
+}
+
+.ace-main .bg-emerald-600,
+.ace-main .bg-emerald-500 {
+  background-color: #8c6f58 !important;
+  color: #fff7f0 !important;
+}
+
+.ace-main .bg-emerald-500\/20,
+.ace-main .bg-emerald-600\/20 {
+  background-color: #dceade !important;
+}
+
+.ace-main .bg-blue-500\/20,
+.ace-main .bg-blue-900\/20 {
+  background-color: #f0e2d3 !important;
+}
+
+.ace-main .bg-amber-500\/20,
+.ace-main .bg-amber-900\/20 {
+  background-color: #f6e3bd !important;
+}
+
+.ace-main .bg-red-500\/20,
+.ace-main .bg-red-900\/20 {
+  background-color: #f6dcd5 !important;
+}
+
+.ace-main .bg-emerald-900\/20 {
+  background-color: #dceade !important;
+}
+
+.ace-main .text-emerald-300,
+.ace-main .text-emerald-400 {
+  color: #3f7a55 !important;
+}
+
+.ace-main .text-blue-300,
+.ace-main .text-blue-400 {
+  color: #6f5541 !important;
+}
+
+.ace-main .text-amber-300,
+.ace-main .text-amber-400 {
+  color: #9a6c14 !important;
+}
+
+.ace-main .text-red-300,
+.ace-main .text-red-400 {
+  color: #b3452f !important;
+}
+
+.ace-main .text-purple-300,
+.ace-main .text-purple-400 {
+  color: #6f5541 !important;
+}
+
+.ace-main .border-emerald-700 {
+  border-color: #cfe0d2 !important;
+}
+
+.ace-main .border-amber-700 {
+  border-color: #e9d4a4 !important;
+}
+
+.ace-main .border-blue-700 {
+  border-color: #e6d8c8 !important;
+}
+
+.ace-main .border-red-700 {
+  border-color: #eccbc2 !important;
+}
+
+.ace-main .border-emerald-500,
+.ace-main .border-emerald-500\/50 {
+  border-color: #8c6f58 !important;
+}
+
+.ace-main .rounded-lg,
+.ace-main .rounded-xl {
+  border-radius: 18px;
+}
+
+.ace-main .rounded-2xl {
+  border-radius: 20px;
+}
+
+.ace-main .rounded-3xl {
+  border-radius: 26px;
+}
+
+/* Rings on the shadcn Card read better as a hairline on white. */
+.ace-main [data-slot='card'] {
+  --tw-ring-color: rgba(28, 19, 16, 0.06);
+  box-shadow: var(--ace-shadow-card);
+  border-radius: var(--ace-r-card);
 }

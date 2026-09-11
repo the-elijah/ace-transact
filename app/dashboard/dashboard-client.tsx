@@ -1,17 +1,53 @@
 'use client'
 
 import { useState } from 'react'
-import { AlertCircle, CheckCircle2, Clock, Lock } from 'lucide-react'
+import {
+  AlertCircle,
+  ArrowDownLeft,
+  ArrowUpRight,
+  CheckCircle2,
+  Clock,
+  Lock,
+  Star,
+  TrendingUp,
+  Wallet,
+  Zap,
+} from 'lucide-react'
 import { WalletDisplay } from '@/components/wallet-display'
 import { DexSwapper } from '@/components/dex-swapper'
 import { TransactionHistory } from '@/components/transaction-history'
-import { Card } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
+import {
+  AceCard,
+  BadgeIcon,
+  Chip,
+  ListRow,
+  Notice,
+  PageHeader,
+  PillButton,
+  StatCard,
+  Tag,
+} from '@/components/ace-ui'
 
 type KYCStatus = 'none' | 'pending' | 'approved' | 'rejected'
 
+/** Five solid stars + the clay rating pill, per the reference detail card. */
+function Stars({ count = 5 }: { count?: number }) {
+  return (
+    <span className="flex items-center gap-1">
+      {Array.from({ length: 5 }).map((_, i) => (
+        <Star
+          key={i}
+          className={`h-4 w-4 ${i < count ? 'fill-[#d2b48c] text-[#d2b48c]' : 'text-[#e6d6c4]'}`}
+        />
+      ))}
+    </span>
+  )
+}
+
 export default function DashboardPage() {
   const [kycStatus, setKycStatus] = useState<KYCStatus>('pending')
+  const [quantity, setQuantity] = useState(2)
+
   const mockWallet = {
     address: '0x742d35Cc6634C0532925a3b844Bc9e7595f42e1b',
     balance: '2.5432',
@@ -22,148 +58,142 @@ export default function DashboardPage() {
     switch (kycStatus) {
       case 'none':
         return (
-          <Card className="mb-6 border-amber-700 bg-amber-900/20 p-4 sm:p-5">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-              <div className="flex items-start gap-3">
-                <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-amber-400" />
-                <div>
-                  <p className="font-semibold text-amber-100">KYC Verification Required</p>
-                  <p className="mt-1 text-sm text-amber-200">Complete your identity verification to unlock P2P trading features.</p>
-                </div>
-              </div>
-              <Button className="w-full bg-amber-600 text-white hover:bg-amber-700 sm:w-auto">Verify Now</Button>
-            </div>
-          </Card>
+          <Notice
+            tone="warn"
+            icon={<AlertCircle className="h-5 w-5 text-[#b8811f]" />}
+            title="KYC verification required"
+            action={<PillButton className="h-11 px-6">Verify now</PillButton>}
+          >
+            Complete your identity verification to unlock P2P trading features.
+          </Notice>
         )
       case 'pending':
         return (
-          <Card className="mb-6 border-blue-700 bg-blue-900/20 p-4 sm:p-5">
-            <div className="flex items-start gap-3">
-              <Clock className="mt-0.5 h-5 w-5 shrink-0 animate-spin text-blue-400" />
-              <div>
-                <p className="font-semibold text-blue-100">KYC Verification In Progress</p>
-                <p className="mt-1 text-sm text-blue-200">Your identity verification is being reviewed. This typically takes 1-2 hours.</p>
-              </div>
-            </div>
-          </Card>
+          <Notice tone="info" icon={<Clock className="h-5 w-5 text-[#8c6f58]" />} title="KYC verification in progress">
+            Your identity verification is being reviewed. This typically takes 1-2 hours.
+          </Notice>
         )
       case 'approved':
         return (
-          <Card className="mb-6 border-emerald-700 bg-emerald-900/20 p-4 sm:p-5">
-            <div className="flex items-start gap-3">
-              <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-400" />
-              <div>
-                <p className="font-semibold text-emerald-100">KYC Verified</p>
-                <p className="mt-1 text-sm text-emerald-200">Your identity has been verified. You can now use all trading features.</p>
-              </div>
-            </div>
-          </Card>
+          <Notice tone="success" icon={<CheckCircle2 className="h-5 w-5" />} title="KYC verified">
+            Your identity has been verified. You can now use all trading features.
+          </Notice>
         )
       case 'rejected':
         return (
-          <Card className="mb-6 border-red-700 bg-red-900/20 p-4 sm:p-5">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-              <div className="flex items-start gap-3">
-                <Lock className="mt-0.5 h-5 w-5 shrink-0 text-red-400" />
-                <div>
-                  <p className="font-semibold text-red-100">KYC Verification Failed</p>
-                  <p className="mt-1 text-sm text-red-200">Your verification was rejected. Please contact support or try again.</p>
-                </div>
-              </div>
-              <Button className="w-full bg-red-600 text-white hover:bg-red-700 sm:w-auto">Contact Support</Button>
-            </div>
-          </Card>
+          <Notice
+            tone="danger"
+            icon={<Lock className="h-5 w-5 text-[#b3452f]" />}
+            title="KYC verification failed"
+            action={<PillButton className="h-11 px-6">Contact support</PillButton>}
+          >
+            Your verification was rejected. Please contact support or try again.
+          </Notice>
         )
     }
   }
 
   return (
-    <main className="min-h-screen bg-slate-950 text-white">
-      {/* Header */}
-      <div className="sticky top-0 z-40 border-b border-slate-800/80 bg-slate-900/50 backdrop-blur-sm md:border-b md:block">
-        <div className="mx-auto max-w-7xl px-4 py-3 sm:px-6 sm:py-4 lg:px-8">
-          <h1 className="text-lg font-bold text-white sm:text-2xl">Dashboard</h1>
-          <p className="mt-1 hidden text-sm text-slate-400 sm:block">Welcome back! Manage your crypto portfolio and execute trades.</p>
+    <div className="ace-page space-y-6">
+      <PageHeader
+        eyebrow="Welcome back"
+        title="Portfolio"
+        subtitle="Track your balances, swap tokens and review recent activity."
+        search="Search assets"
+      />
+
+      {getKYCBanner()}
+
+      {/* Hero position card — the reference's oversized product card. */}
+      <AceCard badge={<BadgeIcon icon={<span className="text-lg">Ξ</span>} />} className="p-6">
+        <div className="flex items-start justify-between gap-4">
+          <Tag tone="tan">ETH · Spot position</Tag>
+        </div>
+
+        <div className="mt-4 flex flex-wrap items-end gap-x-4 gap-y-1">
+          <h2 className="text-[1.8rem] font-bold leading-none text-[#1c1310]">Ethereum</h2>
+          <span className="text-[1.5rem] font-bold leading-none text-[#6f5541]">$6,447.32</span>
+        </div>
+
+        <div className="mt-4 flex items-center gap-3">
+          <Stars count={5} />
+          <span className="ace-tag-strong">4.9</span>
+        </div>
+
+        <p className="mt-4 text-sm text-[#7a675c]">
+          2.5432 ETH · 24h change <span className="font-semibold text-[#3f7a55]">+$243.21 (+3.93%)</span>
+        </p>
+
+        {/* Tan quantity chips + the full-width clay pill CTA. */}
+        <div className="mt-6 flex items-center gap-3">
+          <button type="button" className="ace-chip" onClick={() => setQuantity((q) => q + 1)} aria-label="Increase quantity">
+            +
+          </button>
+          <span className="min-w-8 text-center text-xl font-bold text-[#1c1310]">{quantity}</span>
+          <button
+            type="button"
+            className="ace-chip-soft"
+            onClick={() => setQuantity((q) => Math.max(0, q - 1))}
+            aria-label="Decrease quantity"
+          >
+            −
+          </button>
+          <PillButton className="ml-auto px-8">Trade now</PillButton>
+        </div>
+      </AceCard>
+
+      {/* Key metrics */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <StatCard label="Total balance" value="$6,447.32" hint="Across 4 tokens" icon={<Wallet className="h-4 w-4" />} />
+        <StatCard label="24h change" value="+3.93%" hint="+$243.21 today" icon={<TrendingUp className="h-4 w-4" />} />
+        <StatCard label="Assets" value="4" hint="ETH, USDT, USDC, DAI" icon={<Zap className="h-4 w-4" />} />
+        <StatCard label="KYC status" value={kycStatus.charAt(0).toUpperCase() + kycStatus.slice(1)} hint="Identity verification" icon={<CheckCircle2 className="h-4 w-4" />} />
+      </div>
+
+      {/* Wallet + swap / account sidebar */}
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
+        <div className="space-y-5 lg:col-span-2">
+          <WalletDisplay {...mockWallet} />
+          <DexSwapper userBalance={mockWallet.balance} />
+        </div>
+
+        <div className="space-y-5">
+          <AceCard className="p-6">
+            <h3 className="ace-section-title">Account status</h3>
+            <div className="mt-4 space-y-3">
+              <ListRow
+                icon={<CheckCircle2 className="h-4 w-4" />}
+                title="Email verified"
+                value="Verified"
+                valueTone="green"
+              />
+              <ListRow
+                icon={<Clock className="h-4 w-4" />}
+                title="KYC status"
+                value={kycStatus.charAt(0).toUpperCase() + kycStatus.slice(1)}
+                valueTone={kycStatus === 'approved' ? 'green' : 'gold'}
+              />
+              <ListRow
+                icon={<Lock className="h-4 w-4" />}
+                title="2FA enabled"
+                value="On"
+                valueTone="green"
+              />
+            </div>
+          </AceCard>
+
+          <AceCard className="p-6">
+            <h3 className="ace-section-title">Quick actions</h3>
+            <div className="mt-4 space-y-3">
+              <ListRow icon={<ArrowDownLeft className="h-4 w-4" />} title="View holdings" subtitle="All token balances" />
+              <ListRow icon={<TrendingUp className="h-4 w-4" />} title="P2P marketplace" subtitle="Browse live offers" />
+              <ListRow icon={<ArrowUpRight className="h-4 w-4" />} title="Account settings" subtitle="Profile and security" />
+            </div>
+          </AceCard>
         </div>
       </div>
 
-      {/* Content */}
-      <div className="mx-auto max-w-7xl px-3 py-4 pb-24 sm:px-6 sm:py-6 sm:pb-8 lg:px-8">
-        {/* KYC Status Banner */}
-        {getKYCBanner()}
-
-        {/* Main Grid */}
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-3 lg:gap-8">
-          {/* Left Column - Wallet & Swapper */}
-          <div className="lg:col-span-2">
-            <WalletDisplay {...mockWallet} />
-            <DexSwapper userBalance={mockWallet.balance} />
-          </div>
-
-          {/* Right Column - Sidebar */}
-          <div className="space-y-4 lg:space-y-6">
-            {/* Quick Stats */}
-            <Card className="bg-slate-800 border-slate-700 p-6">
-              <h3 className="text-lg font-semibold text-white mb-4">Portfolio</h3>
-              <div className="space-y-4">
-                <div>
-                  <p className="text-sm text-slate-400 mb-1">Total Balance</p>
-                  <p className="text-2xl font-bold text-emerald-400">$6,447.32</p>
-                </div>
-                <div className="h-px bg-slate-700" />
-                <div>
-                  <p className="text-sm text-slate-400 mb-1">24h Change</p>
-                  <p className="text-xl font-bold text-emerald-400">+$243.21 (+3.93%)</p>
-                </div>
-                <div>
-                  <p className="text-sm text-slate-400 mb-1">Total Assets</p>
-                  <p className="text-lg font-semibold text-white">4 Tokens</p>
-                </div>
-              </div>
-            </Card>
-
-            {/* Account Status */}
-            <Card className="bg-slate-800 border-slate-700 p-6">
-              <h3 className="text-lg font-semibold text-white mb-4">Account Status</h3>
-              <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-sm text-slate-400">Email Verified</span>
-                  <CheckCircle2 className="w-5 h-5 text-emerald-400" />
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-sm text-slate-400">KYC Status</span>
-                  <span className={`text-sm font-semibold ${
-                    kycStatus === 'approved' ? 'text-emerald-400' :
-                    kycStatus === 'pending' ? 'text-amber-400' :
-                    'text-slate-400'
-                  }`}>
-                    {kycStatus.charAt(0).toUpperCase() + kycStatus.slice(1)}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-sm text-slate-400">2FA Enabled</span>
-                  <CheckCircle2 className="w-5 h-5 text-emerald-400" />
-                </div>
-              </div>
-            </Card>
-
-            {/* Quick Actions */}
-            <Card className="bg-slate-800 border-slate-700 p-6">
-              <h3 className="text-lg font-semibold text-white mb-4">Quick Actions</h3>
-              <div className="space-y-2">
-                <Button variant="outline" className="w-full justify-start border-slate-600 text-slate-300 hover:bg-slate-700">→ View Holdings</Button>
-                <Button variant="outline" className="w-full justify-start border-slate-600 text-slate-300 hover:bg-slate-700">→ P2P Marketplace</Button>
-                <Button variant="outline" className="w-full justify-start border-slate-600 text-slate-300 hover:bg-slate-700">→ Settings</Button>
-              </div>
-            </Card>
-          </div>
-        </div>
-
-        {/* Transaction History */}
-        <div className="mt-8">
-          <TransactionHistory />
-        </div>
-      </div>
-    </main>
+      <TransactionHistory />
+    </div>
   )
 }

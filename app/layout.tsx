@@ -1,8 +1,16 @@
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
-import { Navigation } from '@/components/navigation'
+import { Poppins } from 'next/font/google'
+import { AceRail, Navigation } from '@/components/navigation'
 import { MobileNavigation } from '@/components/mobile-navigation'
 import './globals.css'
+
+const poppins = Poppins({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700', '800'],
+  variable: '--font-poppins',
+  display: 'swap',
+})
 
 export const metadata: Metadata = {
   title: 'AceTransact - P2P Crypto Trading Platform',
@@ -28,10 +36,8 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  colorScheme: 'dark',
-  themeColor: [
-    { media: '(prefers-color-scheme: dark)', color: '#0f172a' },
-  ],
+  colorScheme: 'light',
+  themeColor: [{ media: '(prefers-color-scheme: light)', color: '#2a0d06' }],
 }
 
 export default function RootLayout({
@@ -40,12 +46,13 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" className="bg-slate-950">
-      <body className="antialiased bg-slate-950 text-slate-100">
+    <html lang="en" className={poppins.variable}>
+      <body className="ace-canvas antialiased">
+        {/* Glass top bar + the reference's vertical navigation rail. */}
         <Navigation />
-        <div className="pb-20 md:pb-0">
-          {children}
-        </div>
+        <AceRail />
+        <main className="ace-main">{children}</main>
+        {/* Rounded glass tab bar, small screens only. */}
         <MobileNavigation />
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>
