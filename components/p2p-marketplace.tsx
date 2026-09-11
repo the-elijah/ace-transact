@@ -1,10 +1,15 @@
 'use client'
 
 import { useState } from 'react'
-import { Heart, MessageCircle, TrendingUp, MapPin, Award } from 'lucide-react'
-import { Card } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
-import { Badge } from '@/components/ui/badge'
+import {
+  Heart,
+  MapPin,
+  Award,
+  ArrowLeftRight,
+  Clock,
+  Coins,
+} from 'lucide-react'
+import { AceCard, BadgeIcon, PillButton, Tag } from '@/components/ace-ui'
 
 interface P2PTrade {
   id: string
@@ -32,7 +37,7 @@ const MOCK_TRADES: P2PTrade[] = [
     id: '1',
     seller: {
       name: 'CryptoTrader_001',
-      avatar: '👤',
+      avatar: '💰',
       rating: 4.8,
       completedTrades: 342,
       location: 'US',
@@ -52,7 +57,7 @@ const MOCK_TRADES: P2PTrade[] = [
     id: '2',
     seller: {
       name: 'BlockchainPro',
-      avatar: '👤',
+      avatar: '🛡️',
       rating: 4.9,
       completedTrades: 521,
       location: 'EU',
@@ -72,7 +77,7 @@ const MOCK_TRADES: P2PTrade[] = [
     id: '3',
     seller: {
       name: 'TrustME_Trader',
-      avatar: '👤',
+      avatar: '⚡',
       rating: 4.7,
       completedTrades: 278,
       location: 'CA',
@@ -90,154 +95,163 @@ const MOCK_TRADES: P2PTrade[] = [
   },
 ]
 
+const FROM_TOKENS = ['ETH', 'USDT', 'USDC', 'DAI']
+const TO_TOKENS = ['USDT', 'ETH', 'USDC', 'DAI']
+const RATINGS = ['Any', '4.0+', '4.5+', '4.8+']
+const METHODS = ['All', 'Bank Transfer', 'PayPal', 'Wire']
+
 interface P2PMarketplaceProps {
   onSelectTrade?: (trade: P2PTrade) => void
 }
 
+function FilterSelect({
+  label,
+  value,
+  options,
+  onChange,
+}: {
+  label: string
+  value: string
+  options: string[]
+  onChange: (v: string) => void
+}) {
+  return (
+    <label className="block">
+      <span className="mb-2 block text-xs font-semibold uppercase tracking-wide text-[#7a675c]">
+        {label}
+      </span>
+      <select
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className="h-11 w-full appearance-none rounded-full border-0 bg-[#faf2ea] px-4 text-sm font-semibold text-[#1c1310] outline-none focus:ring-2 focus:ring-[#8c6f58]/40"
+      >
+        {options.map((option) => (
+          <option key={option}>{option}</option>
+        ))}
+      </select>
+    </label>
+  )
+}
+
 export function P2PMarketplace({ onSelectTrade }: P2PMarketplaceProps) {
-  const [filteredTrades, setFilteredTrades] = useState<P2PTrade[]>(MOCK_TRADES)
   const [fromFilter, setFromFilter] = useState('ETH')
   const [toFilter, setToFilter] = useState('USDT')
+  const [ratingFilter, setRatingFilter] = useState('Any')
+  const [methodFilter, setMethodFilter] = useState('All')
 
   return (
     <div className="space-y-6">
       {/* Filters */}
-      <Card className="bg-slate-800 border-slate-700 p-6">
-        <h3 className="text-lg font-semibold text-white mb-4">Filter Trades</h3>
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-          <div>
-            <label className="text-sm text-slate-400 mb-2 block">From Token</label>
-            <select
-              value={fromFilter}
-              onChange={(e) => setFromFilter(e.target.value)}
-              className="w-full bg-slate-700 border border-slate-600 rounded-lg px-3 py-2 text-white"
-            >
-              <option>ETH</option>
-              <option>USDT</option>
-              <option>USDC</option>
-              <option>DAI</option>
-            </select>
-          </div>
-          <div>
-            <label className="text-sm text-slate-400 mb-2 block">To Token</label>
-            <select
-              value={toFilter}
-              onChange={(e) => setToFilter(e.target.value)}
-              className="w-full bg-slate-700 border border-slate-600 rounded-lg px-3 py-2 text-white"
-            >
-              <option>USDT</option>
-              <option>ETH</option>
-              <option>USDC</option>
-              <option>DAI</option>
-            </select>
-          </div>
-          <div>
-            <label className="text-sm text-slate-400 mb-2 block">Min Rating</label>
-            <select className="w-full bg-slate-700 border border-slate-600 rounded-lg px-3 py-2 text-white">
-              <option>Any</option>
-              <option>4.0+</option>
-              <option>4.5+</option>
-              <option>4.8+</option>
-            </select>
-          </div>
-          <div>
-            <label className="text-sm text-slate-400 mb-2 block">Payment Method</label>
-            <select className="w-full bg-slate-700 border border-slate-600 rounded-lg px-3 py-2 text-white">
-              <option>All</option>
-              <option>Bank Transfer</option>
-              <option>PayPal</option>
-              <option>Wire</option>
-            </select>
-          </div>
+      <AceCard className="p-6">
+        <h2 className="text-lg font-bold text-[#1c1310]">Filter offers</h2>
+        <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <FilterSelect label="From token" value={fromFilter} options={FROM_TOKENS} onChange={setFromFilter} />
+          <FilterSelect label="To token" value={toFilter} options={TO_TOKENS} onChange={setToFilter} />
+          <FilterSelect label="Min rating" value={ratingFilter} options={RATINGS} onChange={setRatingFilter} />
+          <FilterSelect label="Payment method" value={methodFilter} options={METHODS} onChange={setMethodFilter} />
         </div>
-      </Card>
+      </AceCard>
 
-      {/* Trades List */}
-      <div className="space-y-4">
-        {MOCK_TRADES.map((trade) => (
-          <Card key={trade.id} className="bg-slate-800 border-slate-700 p-6 hover:border-emerald-500/50 transition-colors cursor-pointer" onClick={() => onSelectTrade?.(trade)}>
-            <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
-              {/* Seller Info */}
-              <div className="md:col-span-1">
-                <div className="flex items-center gap-3 mb-4">
-                  <div className="w-10 h-10 rounded-full bg-gradient-to-br from-purple-400 to-pink-400 flex items-center justify-center text-lg">
-                    {trade.seller.avatar}
+      {/* Offers — oversized white cards with the corner badge, per the references */}
+      <div className="space-y-5">
+        {MOCK_TRADES.map((trade) => {
+          const total = (Number(trade.fromAmount) * Number(trade.exchangeRate)).toFixed(2)
+          return (
+            <AceCard
+              key={trade.id}
+              badge={<BadgeIcon icon={<span className="text-lg">{trade.seller.avatar}</span>} />}
+              className="p-6"
+            >
+              <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr_auto]">
+                {/* Pair + rate */}
+                <div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="rounded-full bg-[#f3e7dc] px-3 py-1 text-xs font-bold text-[#4a3a32]">
+                      {trade.fromToken}
+                    </span>
+                    <ArrowLeftRight className="h-4 w-4 text-[#b3a397]" />
+                    <span className="rounded-full bg-[#f3e7dc] px-3 py-1 text-xs font-bold text-[#4a3a32]">
+                      {trade.toToken}
+                    </span>
                   </div>
-                  <div className="flex-1">
-                    <p className="font-semibold text-white text-sm">{trade.seller.name}</p>
-                    <div className="flex items-center gap-1">
-                      <Award className="w-3 h-3 text-amber-400" />
-                      <span className="text-xs text-amber-400">{trade.seller.rating}</span>
+                  <h3 className="mt-3 text-[1.35rem] font-bold leading-tight text-[#1c1310]">
+                    {trade.fromAmount} {trade.fromToken}
+                    <span className="text-[#7a675c]"> → </span>
+                    {total} {trade.toToken}
+                  </h3>
+                  <p className="mt-1 text-sm text-[#7a675c]">
+                    Rate: 1 {trade.fromToken} = {trade.exchangeRate} {trade.toToken}
+                  </p>
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    {trade.paymentMethods.map((method) => (
+                      <Tag key={method}>{method}</Tag>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Seller + limits */}
+                <div className="space-y-3">
+                  <div className="flex items-center gap-3 rounded-3xl bg-[#faf2ea] p-3">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#d2b48c] text-base">
+                      {trade.seller.avatar}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-semibold text-[#1c1310]">
+                        {trade.seller.name}
+                      </p>
+                      <div className="flex items-center gap-2 text-xs text-[#7a675c]">
+                        <span className="flex items-center gap-1">
+                          <Award className="h-3 w-3 text-[#b8811f]" />
+                          {trade.seller.rating}
+                        </span>
+                        <span className="flex items-center gap-1">
+                          <MapPin className="h-3 w-3" />
+                          {trade.seller.location}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-3 gap-2 text-center">
+                    <div className="rounded-2xl bg-[#faf2ea] p-2">
+                      <p className="text-[0.65rem] font-semibold uppercase text-[#7a675c]">Min</p>
+                      <p className="mt-0.5 flex items-center justify-center gap-1 text-xs font-bold text-[#1c1310]">
+                        <Coins className="h-3 w-3" />
+                        {trade.minAmount}
+                      </p>
+                    </div>
+                    <div className="rounded-2xl bg-[#faf2ea] p-2">
+                      <p className="text-[0.65rem] font-semibold uppercase text-[#7a675c]">Max</p>
+                      <p className="mt-0.5 flex items-center justify-center gap-1 text-xs font-bold text-[#1c1310]">
+                        <Coins className="h-3 w-3" />
+                        {trade.maxAmount}
+                      </p>
+                    </div>
+                    <div className="rounded-2xl bg-[#faf2ea] p-2">
+                      <p className="text-[0.65rem] font-semibold uppercase text-[#7a675c]">Limit</p>
+                      <p className="mt-0.5 flex items-center justify-center gap-1 text-xs font-bold text-[#1c1310]">
+                        <Clock className="h-3 w-3" />
+                        {trade.timeLimit}
+                      </p>
                     </div>
                   </div>
                 </div>
-                <div className="text-xs text-slate-400 space-y-1">
-                  <p>Trades: {trade.seller.completedTrades}</p>
-                  <p className="flex items-center gap-1">
-                    <MapPin className="w-3 h-3" /> {trade.seller.location}
-                  </p>
-                </div>
-              </div>
 
-              {/* Trade Details */}
-              <div className="md:col-span-2">
-                <div className="flex items-center gap-2 mb-3">
-                  <Badge className="bg-blue-500/20 text-blue-300 border-0">{trade.fromToken}</Badge>
-                  <TrendingUp className="w-4 h-4 text-slate-500" />
-                  <Badge className="bg-emerald-500/20 text-emerald-300 border-0">{trade.toToken}</Badge>
-                </div>
-                <p className="text-white font-semibold mb-2">
-                  {trade.fromAmount} {trade.fromToken} → {(parseFloat(trade.fromAmount) * parseFloat(trade.exchangeRate)).toFixed(2)} {trade.toToken}
-                </p>
-                <p className="text-xs text-slate-400 mb-3">Rate: 1 {trade.fromToken} = {trade.exchangeRate} {trade.toToken}</p>
-                <div className="flex gap-1 flex-wrap">
-                  {trade.paymentMethods.map((method) => (
-                    <Badge key={method} variant="outline" className="border-slate-600 text-xs text-slate-300">
-                      {method}
-                    </Badge>
-                  ))}
-                </div>
-              </div>
-
-              {/* Amounts & Limits */}
-              <div className="md:col-span-1">
-                <div className="space-y-2 text-sm">
-                  <div>
-                    <p className="text-slate-400">Min Amount</p>
-                    <p className="text-white font-semibold">{trade.minAmount} {trade.fromToken}</p>
-                  </div>
-                  <div>
-                    <p className="text-slate-400">Max Amount</p>
-                    <p className="text-white font-semibold">{trade.maxAmount} {trade.fromToken}</p>
-                  </div>
-                  <div>
-                    <p className="text-slate-400">Time Limit</p>
-                    <p className="text-white font-semibold">{trade.timeLimit}</p>
-                  </div>
-                </div>
-              </div>
-
-              {/* Actions */}
-              <div className="md:col-span-1 flex items-center justify-between md:flex-col gap-3">
-                <Button
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    onSelectTrade?.(trade)
-                  }}
-                  className="flex-1 md:flex-none bg-emerald-600 hover:bg-emerald-700 text-white"
-                >
-                  Trade
-                </Button>
-                <div className="flex items-center gap-2 text-slate-400">
-                  <button className="hover:text-red-400 transition-colors">
-                    <Heart className="w-5 h-5" />
+                {/* Action */}
+                <div className="flex flex-row items-center justify-between gap-3 lg:flex-col lg:items-end">
+                  <PillButton onClick={() => onSelectTrade?.(trade)}>Trade now</PillButton>
+                  <button
+                    type="button"
+                    className="flex items-center gap-1.5 text-sm text-[#7a675c] transition hover:text-[#b3452f]"
+                    aria-label="Save offer"
+                  >
+                    <Heart className="h-4 w-4" />
+                    <span className="text-xs font-semibold">{trade.likes}</span>
                   </button>
-                  <span className="text-xs">{trade.likes}</span>
                 </div>
               </div>
-            </div>
-          </Card>
-        ))}
+            </AceCard>
+          )
+        })}
       </div>
     </div>
   )

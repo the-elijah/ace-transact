@@ -4,10 +4,7 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { authClient } from '@/lib/auth-client'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Card } from '@/components/ui/card'
+import { PillButton } from '@/components/ace-ui'
 
 export function AuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
   const router = useRouter()
@@ -40,134 +37,69 @@ export function AuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
   }
 
   return (
-    <main className="min-h-screen w-full bg-slate-950 md:flex md:items-center md:justify-center">
-      {/* Mobile: Full screen, Desktop: Centered card */}
-      <div className="flex min-h-screen flex-col items-center justify-center px-4 py-8 md:min-h-auto md:w-full md:max-w-sm">
-        {/* Logo / Icon */}
-        <div className="mb-8 mt-12 md:mb-6 md:mt-0">
-          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-linear-to-br from-emerald-400 to-emerald-500">
-            <span className="text-3xl font-bold text-white">⚡</span>
-          </div>
-        </div>
+    <main className="mx-auto flex min-h-[80vh] max-w-md flex-col justify-center px-5 py-10">
+      {/* Wordmark */}
+      <div className="mb-8 flex flex-col items-center text-center">
+        <span
+          className="flex h-16 w-16 items-center justify-center rounded-full text-2xl font-extrabold"
+          style={{
+            background: 'linear-gradient(145deg, #8c6f58 0%, #6f5541 100%)',
+            color: '#fff7f0',
+            boxShadow: '0 18px 30px -14px rgba(20,6,2,.85)',
+          }}
+        >
+          A
+        </span>
+        <h1 className="ace-section-title mt-5 text-[1.85rem] leading-tight">
+          {isSignUp ? 'Create account' : 'Welcome back'}
+        </h1>
+        <p className="ace-on-dark-soft mt-2 text-sm">
+          {isSignUp
+            ? 'Join AceTransact and start trading crypto'
+            : 'Sign in to your account to continue'}
+        </p>
+      </div>
 
-        {/* Heading */}
-        <div className="mb-8 text-center md:mb-6">
-          <h1 className="text-3xl font-bold tracking-tight text-white md:text-2xl">
-            {isSignUp ? 'Create Account' : 'Welcome Back'}
-          </h1>
-          <p className="mt-3 text-base text-slate-400 md:mt-2 md:text-sm">
-            {isSignUp
-              ? 'Join AceTransact and start trading crypto'
-              : 'Sign in to your account to continue'}
-          </p>
-        </div>
-
-        {/* Form Card - Desktop only */}
-        <Card className="hidden w-full rounded-3xl border-slate-800 bg-slate-900/50 p-6 backdrop-blur md:block">
-          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-            {isSignUp && (
-              <div className="flex flex-col gap-2">
-                <Label htmlFor="name">Full Name</Label>
-                <Input
-                  id="name"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  required
-                  autoComplete="name"
-                  className="rounded-xl"
-                />
-              </div>
-            )}
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="email">Email</Label>
-              <Input
-                id="email"
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-                autoComplete="email"
-                className="rounded-xl"
-              />
-            </div>
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="password">Password</Label>
-              <Input
-                id="password"
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-                minLength={8}
-                autoComplete={isSignUp ? 'new-password' : 'current-password'}
-                className="rounded-xl"
-              />
-            </div>
-
-            {error && (
-              <p className="text-sm text-destructive" role="alert">
-                {error}
-              </p>
-            )}
-
-            <Button type="submit" disabled={loading} className="mt-2 h-12 w-full rounded-full bg-emerald-500 text-base font-semibold hover:bg-emerald-600">
-              {loading
-                ? 'Please wait...'
-                : isSignUp
-                  ? 'Create Account'
-                  : 'Sign In'}
-            </Button>
-          </form>
-
-          <p className="mt-6 text-center text-sm text-slate-400">
-            {isSignUp ? 'Already have an account? ' : "Don't have an account? "}
-            <Link
-              href={isSignUp ? '/sign-in' : '/sign-up'}
-              className="font-medium text-emerald-400 hover:text-emerald-300"
-            >
-              {isSignUp ? 'Sign in' : 'Sign up'}
-            </Link>
-          </p>
-        </Card>
-
-        {/* Form - Mobile only */}
-        <form onSubmit={handleSubmit} className="w-full md:hidden">
+      <div className="ace-card p-6 sm:p-7">
+        <form onSubmit={handleSubmit} className="flex flex-col gap-5">
           {isSignUp && (
-            <div className="mb-6 flex flex-col gap-2">
-              <Label htmlFor="name" className="text-base font-semibold text-white">
-                Full Name
-              </Label>
-              <Input
+            <label className="block">
+              <span className="mb-2 block text-xs font-semibold uppercase tracking-wide text-[#7a675c]">
+                Full name
+              </span>
+              <input
                 id="name"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 required
                 autoComplete="name"
-                className="h-14 rounded-2xl bg-slate-800/50 border-slate-700 text-base"
                 placeholder="Andrew Amideo"
+                className="w-full rounded-2xl border-0 bg-[#faf2ea] px-4 py-3.5 text-[0.95rem] text-[#1c1310] outline-none placeholder:text-[#b3a397] focus:ring-2 focus:ring-[#8c6f58]/40"
               />
-            </div>
+            </label>
           )}
-          <div className="mb-6 flex flex-col gap-2">
-            <Label htmlFor="email" className="text-base font-semibold text-white">
+
+          <label className="block">
+            <span className="mb-2 block text-xs font-semibold uppercase tracking-wide text-[#7a675c]">
               Email
-            </Label>
-            <Input
+            </span>
+            <input
               id="email"
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
               autoComplete="email"
-              className="h-14 rounded-2xl bg-slate-800/50 border-slate-700 text-base"
               placeholder="you@example.com"
+              className="w-full rounded-2xl border-0 bg-[#faf2ea] px-4 py-3.5 text-[0.95rem] text-[#1c1310] outline-none placeholder:text-[#b3a397] focus:ring-2 focus:ring-[#8c6f58]/40"
             />
-          </div>
-          <div className="mb-8 flex flex-col gap-2">
-            <Label htmlFor="password" className="text-base font-semibold text-white">
+          </label>
+
+          <label className="block">
+            <span className="mb-2 block text-xs font-semibold uppercase tracking-wide text-[#7a675c]">
               Password
-            </Label>
-            <Input
+            </span>
+            <input
               id="password"
               type="password"
               value={password}
@@ -175,50 +107,31 @@ export function AuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
               required
               minLength={8}
               autoComplete={isSignUp ? 'new-password' : 'current-password'}
-              className="h-14 rounded-2xl bg-slate-800/50 border-slate-700 text-base"
               placeholder="••••••••"
+              className="w-full rounded-2xl border-0 bg-[#faf2ea] px-4 py-3.5 text-[0.95rem] text-[#1c1310] outline-none placeholder:text-[#b3a397] focus:ring-2 focus:ring-[#8c6f58]/40"
             />
-          </div>
+          </label>
 
           {error && (
-            <p className="mb-6 text-center text-sm text-red-400" role="alert">
+            <p className="text-sm font-medium text-[#b3452f]" role="alert">
               {error}
             </p>
           )}
 
-          <Button
-            type="submit"
-            disabled={loading}
-            className="mb-4 h-14 w-full rounded-full bg-emerald-500 text-lg font-semibold text-white hover:bg-emerald-600"
-          >
-            {loading
-              ? 'Please wait...'
-              : isSignUp
-                ? 'Create Account'
-                : 'Sign In'}
-          </Button>
-
-          <Button
-            type="button"
-            variant="outline"
-            className="h-14 w-full rounded-full border-slate-700 text-base font-semibold text-slate-300"
-          >
-            {isSignUp ? 'Sign in instead' : 'Create account'}
-          </Button>
+          <PillButton type="submit" disabled={loading} className="h-12 w-full disabled:opacity-60">
+            {loading ? 'Please wait…' : isSignUp ? 'Create account' : 'Sign in'}
+          </PillButton>
         </form>
 
-        {/* Mobile Footer Link */}
-        <div className="mt-8 text-center md:hidden">
-          <p className="text-sm text-slate-400">
-            {isSignUp ? 'Already have an account? ' : "Don't have an account? "}
-            <Link
-              href={isSignUp ? '/sign-in' : '/sign-up'}
-              className="font-semibold text-emerald-400"
-            >
-              {isSignUp ? 'Sign in' : 'Sign up'}
-            </Link>
-          </p>
-        </div>
+        <p className="mt-6 text-center text-sm text-[#7a675c]">
+          {isSignUp ? 'Already have an account? ' : "Don't have an account? "}
+          <Link
+            href={isSignUp ? '/sign-in' : '/sign-up'}
+            className="font-semibold text-[#6f5541] hover:text-[#1c1310]"
+          >
+            {isSignUp ? 'Sign in' : 'Sign up'}
+          </Link>
+        </p>
       </div>
     </main>
   )

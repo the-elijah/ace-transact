@@ -2,10 +2,7 @@
 
 import { useState } from 'react'
 import { X, AlertCircle, CheckCircle2 } from 'lucide-react'
-import { Card } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Badge } from '@/components/ui/badge'
+import { PillButton, Tag } from '@/components/ace-ui'
 
 interface CreateTradeModalProps {
   isOpen: boolean
@@ -17,6 +14,8 @@ interface CreateTradeModalProps {
 }
 
 type TradeStep = 'review' | 'confirm' | 'payment' | 'completed'
+
+const STEPS: TradeStep[] = ['review', 'confirm', 'payment', 'completed']
 
 export function CreateTradeModal({
   isOpen,
@@ -35,239 +34,270 @@ export function CreateTradeModal({
 
   const toAmount = (parseFloat(amount) * parseFloat(exchangeRate || '1')).toFixed(2)
 
+  const fieldClass =
+    'h-12 w-full rounded-2xl border-0 bg-[#faf2ea] px-4 text-sm font-semibold text-[#1c1310] outline-none focus:ring-2 focus:ring-[#8c6f58]/40'
+
   return (
-    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-      <Card className="bg-slate-800 border-slate-700 w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#1f0a04]/70 p-4 backdrop-blur-sm">
+      <div className="ace-card max-h-[90vh] w-full max-w-2xl overflow-y-auto">
         {/* Header */}
-        <div className="flex items-center justify-between p-6 border-b border-slate-700 sticky top-0 bg-slate-800">
+        <div className="sticky top-0 flex items-center justify-between gap-4 rounded-t-[28px] bg-white p-6">
           <div>
-            <h2 className="text-2xl font-bold text-white">Initiate P2P Trade</h2>
-            <p className="text-sm text-slate-400 mt-1">Trading with {sellerName}</p>
+            <h2 className="text-xl font-bold text-[#1c1310]">Initiate P2P trade</h2>
+            <p className="mt-1 text-sm text-[#7a675c]">Trading with {sellerName}</p>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="text-slate-400 hover:text-white transition-colors p-1"
+            aria-label="Close"
+            className="flex h-9 w-9 items-center justify-center rounded-full bg-[#faf2ea] text-[#7a675c] transition hover:text-[#1c1310]"
           >
-            <X className="w-6 h-6" />
+            <X className="h-5 w-5" />
           </button>
         </div>
 
-        {/* Progress Steps */}
-        <div className="flex items-center justify-between p-6 border-b border-slate-700">
-          {(['review', 'confirm', 'payment', 'completed'] as const).map((s, idx, arr) => (
-            <div key={s} className="flex items-center flex-1">
-              <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-semibold transition-colors ${
-                step === s ? 'bg-emerald-600 text-white' :
-                arr.indexOf(s) < arr.indexOf(step) ? 'bg-emerald-600 text-white' :
-                'bg-slate-700 text-slate-400'
-              }`}>
-                {arr.indexOf(s) < arr.indexOf(step) ? '✓' : idx + 1}
+        {/* Progress */}
+        <div className="flex items-center gap-2 px-6 pb-4">
+          {STEPS.map((s, idx) => {
+            const done = STEPS.indexOf(step) > idx
+            const current = step === s
+            return (
+              <div key={s} className="flex flex-1 items-center gap-2">
+                <span
+                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
+                    done || current ? 'bg-[#8c6f58] text-[#fff7f0]' : 'bg-[#f3e7dc] text-[#7a675c]'
+                  }`}
+                >
+                  {done ? '✓' : idx + 1}
+                </span>
+                <span
+                  className={`hidden text-xs font-semibold sm:block ${
+                    current ? 'text-[#1c1310]' : 'text-[#7a675c]'
+                  }`}
+                >
+                  {s.charAt(0).toUpperCase() + s.slice(1)}
+                </span>
+                {idx < STEPS.length - 1 && <span className="h-0.5 flex-1 rounded bg-[#f3e7dc]" />}
               </div>
-              <span className="text-xs text-slate-400 ml-2">{s.charAt(0).toUpperCase() + s.slice(1)}</span>
-              {idx < arr.length - 1 && <div className="flex-1 h-1 mx-2 bg-slate-700" />}
-            </div>
-          ))}
+            )
+          })}
         </div>
 
-        {/* Content */}
-        <div className="p-6">
+        <div className="px-6 pb-6">
           {step === 'review' && (
-            <div className="space-y-6">
-              <div className="bg-slate-900 rounded-lg p-6 border border-slate-700">
-                <h3 className="font-semibold text-white mb-6">Trade Details</h3>
-                
-                <div className="space-y-4 mb-6">
-                  <div>
-                    <label className="text-sm text-slate-400 mb-2 block">Amount to Send ({fromToken})</label>
-                    <Input
-                      type="number"
-                      value={amount}
-                      onChange={(e) => setAmount(e.target.value)}
-                      placeholder="0.00"
-                      className="bg-slate-800 border-slate-600 text-white text-lg h-12 font-semibold"
-                    />
-                    <p className="text-xs text-slate-500 mt-2">Available: 2.5432 {fromToken}</p>
-                  </div>
-
-                  <div className="bg-slate-800 rounded-lg p-4 border border-slate-700">
-                    <p className="text-sm text-slate-400 mb-2">You will receive</p>
-                    <p className="text-2xl font-bold text-emerald-400">{toAmount} {toToken}</p>
-                    <p className="text-xs text-slate-500 mt-2">Rate: 1 {fromToken} = {exchangeRate} {toToken}</p>
-                  </div>
-
-                  <div>
-                    <label className="text-sm text-slate-400 mb-2 block">Payment Method</label>
-                    <select
-                      value={paymentMethod}
-                      onChange={(e) => setPaymentMethod(e.target.value)}
-                      className="w-full bg-slate-800 border border-slate-600 rounded-lg px-3 py-2 text-white"
-                    >
-                      <option>Bank Transfer</option>
-                      <option>PayPal</option>
-                      <option>Credit Card</option>
-                    </select>
-                  </div>
-                </div>
-
-                {/* Fee Info */}
-                <div className="bg-blue-900/20 border border-blue-700 rounded-lg p-4 mb-6">
-                  <div className="flex gap-3">
-                    <AlertCircle className="w-5 h-5 text-blue-400 flex-shrink-0 mt-0.5" />
-                    <div>
-                      <p className="font-semibold text-blue-100 text-sm">Fee Breakdown</p>
-                      <div className="text-xs text-blue-200 mt-2 space-y-1">
-                        <p>Trading Fee (0.5%): {(parseFloat(amount) * 0.005).toFixed(6)} {fromToken}</p>
-                        <p>Escrow Lock: Included</p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Terms */}
-                <div className="flex items-start gap-3 mb-6">
+            <div className="space-y-5">
+              <div className="rounded-3xl bg-[#faf2ea] p-5">
+                <label className="block">
+                  <span className="mb-2 block text-xs font-semibold uppercase tracking-wide text-[#7a675c]">
+                    Amount to send ({fromToken})
+                  </span>
                   <input
-                    type="checkbox"
-                    id="terms"
-                    checked={termsAccepted}
-                    onChange={(e) => setTermsAccepted(e.target.checked)}
-                    className="mt-1 w-4 h-4 rounded border-slate-600"
+                    type="number"
+                    value={amount}
+                    onChange={(e) => setAmount(e.target.value)}
+                    placeholder="0.00"
+                    className={fieldClass}
                   />
-                  <label htmlFor="terms" className="text-xs text-slate-400">
-                    I agree to the trade terms: I will complete this trade within 30 minutes. Failure to do so will result in automatic cancellation and potential account restrictions.
-                  </label>
+                  <span className="mt-2 block text-xs text-[#7a675c]">
+                    Available: 2.5432 {fromToken}
+                  </span>
+                </label>
+
+                <div className="mt-4 rounded-2xl bg-white p-4">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-[#7a675c]">
+                    You will receive
+                  </p>
+                  <p className="mt-1 text-2xl font-bold text-[#1c1310]">
+                    {toAmount} {toToken}
+                  </p>
+                  <p className="mt-1 text-xs text-[#7a675c]">
+                    Rate: 1 {fromToken} = {exchangeRate} {toToken}
+                  </p>
+                </div>
+
+                <label className="mt-4 block">
+                  <span className="mb-2 block text-xs font-semibold uppercase tracking-wide text-[#7a675c]">
+                    Payment method
+                  </span>
+                  <select
+                    value={paymentMethod}
+                    onChange={(e) => setPaymentMethod(e.target.value)}
+                    className={`${fieldClass} appearance-none`}
+                  >
+                    <option>Bank Transfer</option>
+                    <option>PayPal</option>
+                    <option>Credit Card</option>
+                  </select>
+                </label>
+              </div>
+
+              <div className="flex gap-3 rounded-3xl bg-[#f3e7dc] p-4">
+                <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-[#8c6f58]" />
+                <div className="text-sm text-[#4a3a32]">
+                  <p className="font-semibold">Fee breakdown</p>
+                  <p className="mt-1 text-xs">
+                    Trading fee (0.5%): {(parseFloat(amount || '0') * 0.005).toFixed(6)} {fromToken}
+                  </p>
+                  <p className="text-xs">Escrow lock: included</p>
                 </div>
               </div>
 
+              <label className="flex items-start gap-3 text-xs text-[#7a675c]">
+                <input
+                  type="checkbox"
+                  checked={termsAccepted}
+                  onChange={(e) => setTermsAccepted(e.target.checked)}
+                  className="mt-0.5 h-4 w-4 rounded accent-[#8c6f58]"
+                />
+                I agree to the trade terms: I will complete this trade within 30 minutes. Failure to
+                do so will result in automatic cancellation and potential account restrictions.
+              </label>
+
               <div className="flex gap-3">
-                <Button variant="outline" onClick={onClose} className="flex-1 border-slate-600 text-slate-300">
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="flex-1 rounded-full bg-[#f3e7dc] py-3 text-sm font-semibold text-[#4a3a32] transition hover:bg-[#f6ece3]"
+                >
                   Cancel
-                </Button>
-                <Button
+                </button>
+                <PillButton
+                  className="flex-1 py-3"
                   onClick={() => setStep('confirm')}
                   disabled={!termsAccepted || !amount || parseFloat(amount) <= 0}
-                  className="flex-1 bg-emerald-600 hover:bg-emerald-700"
                 >
                   Continue
-                </Button>
+                </PillButton>
               </div>
             </div>
           )}
 
           {step === 'confirm' && (
-            <div className="space-y-6">
-              <div className="bg-amber-900/20 border border-amber-700 rounded-lg p-4 flex gap-3 mb-6">
-                <AlertCircle className="w-5 h-5 text-amber-400 flex-shrink-0 mt-0.5" />
-                <div>
-                  <p className="font-semibold text-amber-100 text-sm">Escrow Lock Initiated</p>
-                  <p className="text-xs text-amber-200 mt-1">Your {amount} {fromToken} will be locked in escrow until the trade completes or times out (30 minutes).</p>
+            <div className="space-y-5">
+              <div className="flex gap-3 rounded-3xl bg-[#fdf3e2] p-4">
+                <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-[#b8811f]" />
+                <div className="text-sm text-[#4a3a32]">
+                  <p className="font-semibold">Escrow lock initiated</p>
+                  <p className="mt-1 text-xs">
+                    Your {amount} {fromToken} will be locked in escrow until the trade completes or
+                    times out (30 minutes).
+                  </p>
                 </div>
               </div>
 
-              <Card className="bg-slate-700 border-slate-600 p-4">
-                <div className="space-y-3 text-sm">
-                  <div className="flex justify-between">
-                    <span className="text-slate-400">Sending</span>
-                    <span className="font-semibold text-white">{amount} {fromToken}</span>
+              <div className="rounded-3xl bg-[#faf2ea] p-5 text-sm">
+                {[
+                  ['Sending', `${amount} ${fromToken}`],
+                  ['Receiving', `${toAmount} ${toToken}`],
+                  ['Payment method', paymentMethod],
+                  ['Fee', `${(parseFloat(amount || '0') * 0.005).toFixed(6)} ${fromToken}`],
+                ].map(([label, value]) => (
+                  <div key={label} className="flex justify-between py-1.5">
+                    <span className="text-[#7a675c]">{label}</span>
+                    <span className="font-semibold text-[#1c1310]">{value}</span>
                   </div>
-                  <div className="flex justify-between">
-                    <span className="text-slate-400">Receiving</span>
-                    <span className="font-semibold text-emerald-400">{toAmount} {toToken}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-slate-400">Payment Method</span>
-                    <span className="font-semibold text-white">{paymentMethod}</span>
-                  </div>
-                  <div className="h-px bg-slate-600" />
-                  <div className="flex justify-between">
-                    <span className="text-slate-400">Fee</span>
-                    <span className="font-semibold text-white">{(parseFloat(amount) * 0.005).toFixed(6)} {fromToken}</span>
-                  </div>
-                </div>
-              </Card>
+                ))}
+              </div>
 
               <div className="flex gap-3">
-                <Button variant="outline" onClick={() => setStep('review')} className="flex-1 border-slate-600 text-slate-300">
-                  Back
-                </Button>
-                <Button
-                  onClick={() => setStep('payment')}
-                  className="flex-1 bg-emerald-600 hover:bg-emerald-700"
+                <button
+                  type="button"
+                  onClick={() => setStep('review')}
+                  className="flex-1 rounded-full bg-[#f3e7dc] py-3 text-sm font-semibold text-[#4a3a32] transition hover:bg-[#f6ece3]"
                 >
-                  Confirm & Lock Escrow
-                </Button>
+                  Back
+                </button>
+                <PillButton className="flex-1 py-3" onClick={() => setStep('payment')}>
+                  Confirm &amp; lock escrow
+                </PillButton>
               </div>
             </div>
           )}
 
           {step === 'payment' && (
-            <div className="space-y-6">
-              <div className="bg-blue-900/20 border border-blue-700 rounded-lg p-6">
-                <p className="font-semibold text-blue-100 mb-4">Bank Transfer Instructions</p>
-                <div className="bg-slate-900 rounded-lg p-4 space-y-3 text-sm text-slate-300 font-mono">
-                  <div>
-                    <p className="text-slate-500 text-xs mb-1">Bank Name</p>
-                    <p>First National Bank</p>
-                  </div>
-                  <div>
-                    <p className="text-slate-500 text-xs mb-1">Account Number</p>
-                    <p>****1234 <button className="ml-2 text-blue-400 hover:underline text-xs">Copy</button></p>
-                  </div>
-                  <div>
-                    <p className="text-slate-500 text-xs mb-1">Routing Number</p>
-                    <p>021000021 <button className="ml-2 text-blue-400 hover:underline text-xs">Copy</button></p>
-                  </div>
-                  <div>
-                    <p className="text-slate-500 text-xs mb-1">Amount</p>
-                    <p>${toAmount}</p>
-                  </div>
-                  <div>
-                    <p className="text-slate-500 text-xs mb-1">Reference</p>
-                    <p>ACE-TRD-0123456789 <button className="ml-2 text-blue-400 hover:underline text-xs">Copy</button></p>
-                  </div>
+            <div className="space-y-5">
+              <div className="rounded-3xl bg-[#faf2ea] p-5">
+                <p className="font-semibold text-[#1c1310]">Bank transfer instructions</p>
+                <div className="mt-4 space-y-3 text-sm">
+                  {[
+                    ['Bank name', 'First National Bank', false],
+                    ['Account number', '****1234', true],
+                    ['Routing number', '021000021', true],
+                    ['Amount', `$${toAmount}`, false],
+                    ['Reference', 'ACE-TRD-0123456789', true],
+                  ].map(([label, value, copyable]) => (
+                    <div key={label as string} className="flex items-center justify-between gap-3">
+                      <span className="text-xs text-[#7a675c]">{label}</span>
+                      <span className="flex items-center gap-2 font-mono text-[#1c1310]">
+                        {value}
+                        {copyable && (
+                          <button type="button" className="text-xs font-sans text-[#6f5541] hover:underline">
+                            Copy
+                          </button>
+                        )}
+                      </span>
+                    </div>
+                  ))}
                 </div>
               </div>
 
-              <div className="bg-slate-900 rounded-lg p-6 border border-slate-700">
-                <p className="font-semibold text-white mb-4">Confirm Payment Sent</p>
-                <p className="text-sm text-slate-400 mb-4">Once you click below, the seller will be notified and can release your {toAmount} {toToken}.</p>
-                <Button
-                  onClick={() => setStep('completed')}
-                  className="w-full bg-emerald-600 hover:bg-emerald-700 text-white mb-3"
-                >
-                  Mark as Paid
-                </Button>
-                <p className="text-xs text-slate-500 text-center">Trade expires in <span className="font-semibold">30 mins</span></p>
+              <div className="rounded-3xl bg-[#faf2ea] p-5">
+                <p className="font-semibold text-[#1c1310]">Confirm payment sent</p>
+                <p className="mt-1 text-sm text-[#7a675c]">
+                  Once you confirm, the seller will be notified and can release your {toAmount}{' '}
+                  {toToken}.
+                </p>
+                <PillButton className="mt-4 w-full py-3" onClick={() => setStep('completed')}>
+                  Mark as paid
+                </PillButton>
+                <p className="mt-3 text-center text-xs text-[#7a675c]">
+                  Trade expires in <span className="font-semibold text-[#1c1310]">30 mins</span>
+                </p>
               </div>
             </div>
           )}
 
           {step === 'completed' && (
-            <div className="space-y-6 text-center">
+            <div className="space-y-5 text-center">
               <div className="flex justify-center">
-                <div className="w-16 h-16 rounded-full bg-emerald-500/20 flex items-center justify-center">
-                  <CheckCircle2 className="w-8 h-8 text-emerald-400" />
-                </div>
+                <span className="flex h-16 w-16 items-center justify-center rounded-full bg-[#e8f1ea]">
+                  <CheckCircle2 className="h-8 w-8 text-[#3f7a55]" />
+                </span>
               </div>
               <div>
-                <h3 className="text-2xl font-bold text-white mb-2">Trade Initiated!</h3>
-                <p className="text-slate-400">Your trade is now live. The seller has been notified and will release your tokens shortly.</p>
+                <h3 className="text-2xl font-bold text-[#1c1310]">Trade initiated</h3>
+                <p className="mt-1 text-sm text-[#7a675c]">
+                  Your trade is now live. The seller has been notified and will release your tokens
+                  shortly.
+                </p>
               </div>
 
-              <Card className="bg-slate-700 border-slate-600 p-4 text-left">
-                <div className="space-y-2 text-sm">
-                  <p><span className="text-slate-400">Trade ID:</span> <span className="text-white font-mono">0x1234...5678</span></p>
-                  <p><span className="text-slate-400">Status:</span> <Badge className="bg-blue-500/20 text-blue-300 border-0 ml-2">Waiting for Payment</Badge></p>
-                  <p><span className="text-slate-400">Expires:</span> <span className="text-white">in 29 mins 45 secs</span></p>
-                </div>
-              </Card>
+              <div className="space-y-2 rounded-3xl bg-[#faf2ea] p-5 text-left text-sm">
+                <p>
+                  <span className="text-[#7a675c]">Trade ID: </span>
+                  <span className="font-mono text-[#1c1310]">0x1234…5678</span>
+                </p>
+                <p className="flex items-center gap-2">
+                  <span className="text-[#7a675c]">Status:</span>
+                  <Tag>Waiting for payment</Tag>
+                </p>
+                <p>
+                  <span className="text-[#7a675c]">Expires: </span>
+                  <span className="text-[#1c1310]">in 29 mins 45 secs</span>
+                </p>
+              </div>
 
-              <Button onClick={onClose} className="w-full bg-slate-700 hover:bg-slate-600">
+              <button
+                type="button"
+                onClick={onClose}
+                className="w-full rounded-full bg-[#f3e7dc] py-3 text-sm font-semibold text-[#4a3a32] transition hover:bg-[#f6ece3]"
+              >
                 Done
-              </Button>
+              </button>
             </div>
           )}
         </div>
-      </Card>
+      </div>
     </div>
   )
 }
